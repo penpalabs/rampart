@@ -43,7 +43,7 @@ services:
     tmpfs: ["/var/lib/postgresql/data"]
 
   rampart:
-    image: ${RAMPART_IMAGE:-ghcr.io/pen-pal/rampart:latest}
+    image: ${RAMPART_IMAGE:-ghcr.io/penpalabs/rampart:latest}
     pull_policy: always
     # build: { context: ../.., dockerfile: Dockerfile }   # uncomment to build from repo
     restart: unless-stopped

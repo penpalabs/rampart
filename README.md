@@ -237,8 +237,7 @@ ServiceMonitor, non-root/read-only-rootfs. Bring your own Postgres.
 kubectl create secret generic rampart-db \
   --from-literal=DATABASE_URL='postgres://user:pass@pg-host:5432/rampart'
 
-helm install rampart oci://ghcr.io/pen-pal/charts/rampart \
-  --version 0.2.0 \
+helm install rampart oci://ghcr.io/penpalabs/charts/rampart \
   --set externalDatabase.existingSecret=rampart-db
 ```
 

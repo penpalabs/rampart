@@ -42,7 +42,7 @@ services:
       - /var/lib/postgresql/data   # demo data is disposable; speeds teardown
 
   rampart:
-    image: ${RAMPART_IMAGE:-ghcr.io/pen-pal/rampart:latest}
+    image: ${RAMPART_IMAGE:-ghcr.io/penpalabs/rampart:latest}
     pull_policy: always   # `latest` is cached locally otherwise — stale binary
     # build: { context: ../.., dockerfile: Dockerfile }
     environment:
@@ -64,7 +64,7 @@ services:
   # One-shot: migrate (idempotent) + seed a representative slice of every tier,
   # including the fixed Alertmanager ingest token this stack references. Exits 0.
   rampart-seed:
-    image: ${RAMPART_IMAGE:-ghcr.io/pen-pal/rampart:latest}
+    image: ${RAMPART_IMAGE:-ghcr.io/penpalabs/rampart:latest}
     pull_policy: always
     # build: { context: ../.., dockerfile: Dockerfile }
     command: ["seed-demo"]
