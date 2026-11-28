@@ -90,9 +90,20 @@ cosign verify ghcr.io/<owner>/rampart:X.Y.Z \
   --certificate-identity-regexp 'https://github.com/<owner>/rampart/.github/workflows/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
+# Helm chart signature
+cosign verify ghcr.io/<owner>/charts/rampart:X.Y.Z \
+  --certificate-identity-regexp 'https://github.com/<owner>/rampart/.github/workflows/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
 # Version baked into the binary
 curl -s http://localhost:3000/healthz   # {"status":"alive","version":"X.Y.Z"}
 ```
+
+Signatures are keyless (Sigstore) and stored in the Sigstore bundle format, so
+verify with **cosign v2.6 or later** (v3 recommended). Older clients report
+`no signatures found` even for a signed image. Charts are signed from the
+release that introduced chart signing onwards; earlier chart versions are
+unsigned.
 
 ---
 
