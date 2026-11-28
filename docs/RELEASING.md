@@ -108,9 +108,22 @@ curl -s http://localhost:3000/healthz   # {"status":"alive","version":"X.Y.Z"}
 
 ## Tokens
 
-The workflow works with the default `GITHUB_TOKEN`. With it, the release PR
-gets no CI run, because GitHub doesn't trigger workflows from changes made with
-that token. That's acceptable: the release PR only changes version metadata.
-To have CI run on release PRs too, add a repository secret
-`RELEASE_PLEASE_TOKEN` (a GitHub App or fine-grained token with
-`contents: write` and `pull-requests: write`); the workflow uses it when present.
+GitHub doesn't run workflows on PRs opened with the default `GITHUB_TOKEN`.
+So that CI (and the required checks on `main`) runs on release PRs, Release
+Please acts as a dedicated GitHub App. It's not tied to a person and its
+tokens are short-lived.
+
+One-time setup (org owner):
+
+1. Org settings → Developer settings → GitHub Apps → **New GitHub App**.
+   Name it e.g. `penpalabs-release`, untick **Webhook → Active**, and grant
+   repository permissions **Contents: Read and write**, **Pull requests: Read
+   and write**, **Issues: Read and write**. Create it.
+2. On the App page, **Generate a private key** (downloads a `.pem`), and
+   **Install App** on the `rampart` repository only.
+3. In the repo, Settings → Secrets and variables → Actions:
+   - variable `RELEASE_APP_CLIENT_ID` = the App's **Client ID**
+   - secret `RELEASE_APP_PRIVATE_KEY` = the `.pem` file's contents
+
+Until the variable is set, the workflow falls back to `GITHUB_TOKEN`, and the
+release PR gets no CI run.
