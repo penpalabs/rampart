@@ -505,9 +505,10 @@ paths:
                 items:
                   type: object
                   properties:
-                    day: { type: string, format: date }
-                    uptime_pct: { type: number, format: double }
+                    date: { type: string, format: date }
+                    up_count: { type: integer }
                     sample_count: { type: integer }
+                    uptime_pct: { type: number, format: double, nullable: true }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/monitors/{id}/test-notifications:
     parameters:
