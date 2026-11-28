@@ -17,6 +17,18 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.158.2](https://github.com/penpalabs/rampart/compare/v0.158.1...v0.158.2) (2026-11-28)
+
+
+### 🐞 Bug Fixes
+
+* **chart:** track the release version; publish refs to ghcr.io/penpalabs ([#126](https://github.com/penpalabs/rampart/issues/126)) ([8aabb53](https://github.com/penpalabs/rampart/commit/8aabb53cd3b9780a023a5b17ae89ab7923991afa))
+
+
+### 📝 Documentation
+
+* refresh the docs site and screenshots ([#125](https://github.com/penpalabs/rampart/issues/125)) ([1842ed4](https://github.com/penpalabs/rampart/commit/1842ed4a15d317d28ba18f42bb7376a9f7eb70e9))
+
 ## [0.158.1](https://github.com/penpalabs/rampart/compare/v0.158.0...v0.158.1) (2026-11-27)
 
 
