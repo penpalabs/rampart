@@ -21,7 +21,7 @@ jobs:
           days-before-close: 14
           stale-issue-label: "stale"
           stale-pr-label: "stale"
-          exempt-issue-labels: "pinned,security,roadmap,help-wanted,good-first-issue"
+          exempt-issue-labels: "pinned,security,roadmap,help wanted,good first issue"
           exempt-pr-labels: "pinned,security,work-in-progress"
           exempt-all-milestones: true
           stale-issue-message: >
