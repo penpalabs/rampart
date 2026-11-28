@@ -91,3 +91,17 @@ networkPolicy:
 CI (`helm.yml`) lints the chart on every change and, on each Rampart release,
 packages and pushes it to `oci://ghcr.io/penpalabs/charts/rampart`. The chart
 version matches the release (Release Please bumps `charts/rampart/Chart.yaml`).
+Both the chart and the image it deploys are signed with keyless cosign. To
+check them before installing (cosign v2.6+):
+
+```bash
+for ref in ghcr.io/penpalabs/charts/rampart:X.Y.Z ghcr.io/penpalabs/rampart:X.Y.Z; do
+  cosign verify "$ref" \
+    --certificate-identity-regexp 'https://github.com/penpalabs/rampart/.github/workflows/.*' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com >/dev/null && echo "ok $ref"
+done
+```
+
+To enforce this in-cluster, admit only images signed by that identity with
+the Sigstore [policy-controller](https://docs.sigstore.dev/policy-controller/overview/)
+or a Kyverno `verifyImages` rule.

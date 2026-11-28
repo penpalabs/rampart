@@ -141,6 +141,7 @@ jobs:
     permissions:
       contents: read
       packages: write
+      id-token: write # keyless cosign signature of the chart
 
   # Credit the people behind the release: append the contributors (from
   # GitHub's generated notes for the same tag range) to the release body.
