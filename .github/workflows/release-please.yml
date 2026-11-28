@@ -15,10 +15,9 @@
 # other workflows, so the build workflows are called directly from here
 # (workflow_call) instead of listening for tag pushes.
 #
-# Optional: add a repository secret RELEASE_PLEASE_TOKEN (a GitHub App or
-# fine-grained token with contents + pull-requests write). With it, CI runs on
-# the release PR like on any other PR; without it, GITHUB_TOKEN is used and
-# the release PR gets no CI run (its only changes are version metadata).
+# Release PRs are opened as the release GitHub App when it is configured
+# (see docs/RELEASING.md#tokens), so CI and required checks run on them like
+# any other PR. Without it, GITHUB_TOKEN is used and the release PR gets no CI.
 name: release-please
 
 on:
@@ -42,10 +41,23 @@ jobs:
       tag_name: ${{ steps.rp.outputs.tag_name }}
       pr: ${{ steps.rp.outputs.pr }}
     steps:
+      # Release Please acts as the release GitHub App when it is configured
+      # (vars.RELEASE_APP_CLIENT_ID + secrets.RELEASE_APP_PRIVATE_KEY): GitHub
+      # doesn't run workflows on PRs opened with GITHUB_TOKEN, so without the
+      # App the release PR gets no CI and can't satisfy required checks.
+      - id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
       - id: rp
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
 
   # Release Please's TOML updater can't select entries inside Cargo.lock's
   # package array, so set the workspace crates' versions there ourselves and
@@ -57,11 +69,19 @@ jobs:
     permissions:
       contents: write # push the Cargo.lock commit to the release PR branch
     steps:
+      # Push as the App too, so CI re-runs on the release PR after this commit.
+      - id: app-token
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
       # Credentials must persist: the last step pushes. No artifacts are uploaded.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: # zizmor: ignore[artipacked]
           ref: ${{ fromJSON(needs.release-please.outputs.pr).headBranchName }}
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
       - name: Set workspace crate versions in Cargo.lock
         run: |
           python3 - <<'PY'
