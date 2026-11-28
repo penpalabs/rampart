@@ -3,7 +3,7 @@
 A **probe agent** is a lightweight `rampart-agent` worker you run somewhere
 other than the Rampart server — another region, another cloud, or a private
 network segment behind a firewall. The agent probes the monitors assigned
-to it using the same probe runners the server uses (all 38 kinds), and
+to it using the same probe runners the server uses (all 42 kinds), and
 reports heartbeats back over the HTTP API.
 
 Why you'd want one:

@@ -23,7 +23,7 @@ A **probe agent** does exactly this, and it ships today:
 - It **dials out** to the Rampart server (outbound HTTPS only) — no inbound
   holes, no VPN, no port-forward, works behind NAT / a corporate firewall.
 - Assign monitors to it (`agent_id` on the monitor); the agent probes them
-  locally with the same 38 probe runners and reports heartbeats back.
+  locally with the same 42 probe runners and reports heartbeats back.
 
 That is the tunneling outcome — internal target reached, zero inbound exposure —
 without a tunnel. The data plane is "the agent runs the check where the target

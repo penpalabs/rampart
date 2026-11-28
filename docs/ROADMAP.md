@@ -57,7 +57,7 @@ segment on simplicity, price (free), and data ownership.
 
 The **uptime + alerting** core is mature:
 
-- 38 probe kinds (HTTP family, TCP/DNS/ping/TLS, databases, message brokers,
+- 42 probe kinds (HTTP family, TCP/DNS/ping/TLS, databases, message brokers,
   service-discovery, banner protocols, domain expiry, browser-rendered).
 - Push / cron-job monitoring (Cronitor-style run states + schedule awareness).
 - Remote probe agents (multi-location / private-network) + host metrics.
