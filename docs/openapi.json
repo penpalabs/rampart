@@ -906,16 +906,20 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "day": {
+                      "date": {
                         "type": "string",
                         "format": "date"
                       },
-                      "uptime_pct": {
-                        "type": "number",
-                        "format": "double"
+                      "up_count": {
+                        "type": "integer"
                       },
                       "sample_count": {
                         "type": "integer"
+                      },
+                      "uptime_pct": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
                       }
                     }
                   }
