@@ -17,6 +17,20 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.158.4](https://github.com/penpalabs/rampart/compare/v0.158.3...v0.158.4) (2026-11-28)
+
+
+### 🐞 Bug Fixes
+
+* **ci:** stop conflict-labeler runs cancelling each other ([#143](https://github.com/penpalabs/rampart/issues/143)) ([d150fd0](https://github.com/penpalabs/rampart/commit/d150fd0825fce1b5bcf8b0de0d33fc72ed881bed)), closes [#142](https://github.com/penpalabs/rampart/issues/142)
+* **examples:** require an encryption key for the public demo ([#139](https://github.com/penpalabs/rampart/issues/139)) ([ed2a233](https://github.com/penpalabs/rampart/commit/ed2a2332a0d361bef67de19409ca4901e54dc8ea)), closes [#129](https://github.com/penpalabs/rampart/issues/129)
+* **frontend:** label the uptime-history chart from the API's date field ([#140](https://github.com/penpalabs/rampart/issues/140)) ([b32efba](https://github.com/penpalabs/rampart/commit/b32efba8959320005e12e4ed02f6fff1e449b550)), closes [#131](https://github.com/penpalabs/rampart/issues/131)
+
+
+### 📝 Documentation
+
+* **site:** show the full logo on the slate header ([#141](https://github.com/penpalabs/rampart/issues/141)) ([d9d1f69](https://github.com/penpalabs/rampart/commit/d9d1f69c597a6b89661f7032b5a1c7cb84aeee65)), closes [#132](https://github.com/penpalabs/rampart/issues/132)
+
 ## [0.158.3](https://github.com/penpalabs/rampart/compare/v0.158.2...v0.158.3) (2026-11-28)
 
 
