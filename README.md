@@ -389,7 +389,7 @@ npx playwright test       # e2e on Chromium + Firefox + WebKit
 
 PRs welcome — read [**CONTRIBUTING.md**](CONTRIBUTING.md) first. The scope rules at the top of that file are load-bearing: they keep "self-hosted uptime monitoring" from drifting into "an everything-platform with three half-working features."
 
-Good first issues are tagged [`good-first-issue`](https://github.com/penpalabs/rampart/labels/good-first-issue) and [`help-wanted`](https://github.com/penpalabs/rampart/labels/help-wanted). Adding a probe or a notification channel? Both have step-by-step guides in CONTRIBUTING.
+Good first issues are tagged [`good first issue`](https://github.com/penpalabs/rampart/labels/good%20first%20issue) and [`help wanted`](https://github.com/penpalabs/rampart/labels/help%20wanted). Adding a probe or a notification channel? Both have step-by-step guides in CONTRIBUTING.
 
 ---
 
