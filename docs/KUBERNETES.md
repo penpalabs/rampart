@@ -16,8 +16,7 @@ kubectl create secret generic rampart-db \
   --from-literal=DATABASE_URL='postgres://user:pass@pg-host:5432/rampart'
 
 # 2. Install from GHCR (OCI)
-helm install rampart oci://ghcr.io/pen-pal/charts/rampart \
-  --version 0.2.0 \
+helm install rampart oci://ghcr.io/penpalabs/charts/rampart \
   --set externalDatabase.existingSecret=rampart-db
 ```
 
@@ -89,6 +88,6 @@ networkPolicy:
 
 ## Publishing
 
-CI (`helm.yml`) lints the chart on every change and, on a `v*` / `chart-v*`
-tag, packages and pushes it to `oci://ghcr.io/pen-pal/charts/rampart`. The chart
-version comes from `charts/rampart/Chart.yaml`.
+CI (`helm.yml`) lints the chart on every change and, on each Rampart release,
+packages and pushes it to `oci://ghcr.io/penpalabs/charts/rampart`. The chart
+version matches the release (Release Please bumps `charts/rampart/Chart.yaml`).

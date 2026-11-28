@@ -56,7 +56,7 @@ body:
     attributes:
       label: Rampart version
       description: Output of the binary version, or the image tag you pulled.
-      placeholder: "v0.4.0 / ghcr.io/pen-pal/rampart:sha-abc1234"
+      placeholder: "v0.158.1 / ghcr.io/penpalabs/rampart:sha-abc1234"
     validations:
       required: true
 
