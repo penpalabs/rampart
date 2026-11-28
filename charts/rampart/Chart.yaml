@@ -7,8 +7,8 @@ description: >-
 type: application
 # Chart version and appVersion both track the Rampart release (the default
 # image tag is appVersion). Release Please bumps them; don't edit by hand.
-version: 0.158.2 # x-release-please-version
-appVersion: "0.158.2" # x-release-please-version
+version: 0.158.3 # x-release-please-version
+appVersion: "0.158.3" # x-release-please-version
 kubeVersion: '>=1.23.0-0'
 home: https://github.com/penpalabs/rampart
 sources:

@@ -17,6 +17,13 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.158.3](https://github.com/penpalabs/rampart/compare/v0.158.2...v0.158.3) (2026-11-28)
+
+
+### 🐞 Bug Fixes
+
+* **chart:** bump appVersion with each release ([#128](https://github.com/penpalabs/rampart/issues/128)) ([42783d4](https://github.com/penpalabs/rampart/commit/42783d499dd22e76d58ff40a46f2f7f4a881078b))
+
 ## [0.158.2](https://github.com/penpalabs/rampart/compare/v0.158.1...v0.158.2) (2026-11-28)
 
 
