@@ -45,6 +45,7 @@ What this overlay changes:
    cat > demo/.env <<EOF
    DEMO_DOMAIN=rampart-demo.example.com
    RAMPART_ADMIN_PASSWORD=$(openssl rand -base64 24)
+   RAMPART_SECRET_KEY=$(openssl rand -hex 32)
    EOF
    sudo demo/reset.sh
    ```
@@ -63,7 +64,9 @@ contain the email's name).
 
 ## Notes
 
-- Keep `demo/.env` private; it holds the admin password. It is git-ignored.
+- Keep `demo/.env` private; it holds the admin password and the encryption
+  key. It is git-ignored. The reset wipes the database, so a new key per
+  server is fine.
 - Certificates live in `demo/caddy-data/`, outside the volumes that `down -v`
   removes, so resets don't request new ones.
 - The `heavy` profile (MySQL, MSSQL, Cassandra, ...) stays off. Some of those

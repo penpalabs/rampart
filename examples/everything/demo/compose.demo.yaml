@@ -42,6 +42,9 @@ services:
     ports: !reset []
     environment:
       RAMPART_ADMIN_PASSWORD: ${RAMPART_ADMIN_PASSWORD:?set RAMPART_ADMIN_PASSWORD in demo/.env}
+      # Encrypt channel credentials at rest, and keep the "stored unencrypted"
+      # banner off a page every visitor sees.
+      RAMPART_SECRET_KEY: ${RAMPART_SECRET_KEY:?set RAMPART_SECRET_KEY in demo/.env}
   provision:
     environment:
       RAMPART_ADMIN_PASSWORD: ${RAMPART_ADMIN_PASSWORD:?set RAMPART_ADMIN_PASSWORD in demo/.env}
