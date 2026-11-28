@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "screenshots": "SCREENSHOTS_RUN=1 playwright test e2e/screenshots.spec.js --project=chromium"
+    "screenshots": "SCREENSHOTS_RUN=1 playwright test e2e/screenshots.spec.js --project=chromium",
+    "screenshots:live": "node scripts/screenshots-live.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",

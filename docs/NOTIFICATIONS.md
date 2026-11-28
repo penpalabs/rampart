@@ -1,6 +1,6 @@
 # Notification channels
 
-128 channel adapters — including the Apprise gateway (one channel fans
+129 channel adapters — including the Apprise gateway (one channel fans
 out to 80+ downstream services) and the HMAC-signed Generic Webhook — to
 fan out. Every channel takes a JSON config blob, persisted as
 `notifications.config`. Secret-shaped fields (tokens, passwords, API
