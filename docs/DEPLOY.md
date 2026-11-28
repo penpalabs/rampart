@@ -48,7 +48,7 @@ Two facts shape this topology — both verified in source, not assumed:
 
 ## Part 1 — Backend on AWS
 
-The published image is **`ghcr.io/pen-pal/rampart:latest`** (pin a tag, e.g.
+The published image is **`ghcr.io/penpalabs/rampart:latest`** (pin a tag, e.g.
 `:0.156.79` — GHCR tags strip the leading `v`). It runs migrations on boot and
 serves `/healthz` + `/readyz` on port **3000**. The image is built by the
 repo-root [`Dockerfile`](../Dockerfile) (frontend → Rust → debian-slim) — you
@@ -86,7 +86,7 @@ docker run --rm \
   -e DATABASE_URL='postgres://rampart:PW@<endpoint>:5432/rampart?sslmode=require' \
   -e RAMPART_ADMIN_EMAIL='admin@example.com' \
   -e RAMPART_ADMIN_PASSWORD='a-strong-password' \
-  ghcr.io/pen-pal/rampart:0.156.79 rampart-api seed-demo
+  ghcr.io/penpalabs/rampart:0.156.79 rampart-api seed-demo
 ```
 
 (`seed-demo` also fills every tier with `[demo]` data — see [`DEMO.md`](DEMO.md).
