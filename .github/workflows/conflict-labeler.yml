@@ -13,10 +13,13 @@ permissions:
   contents: read
   pull-requests: write
 
-# Only one run at a time — the action diffs every open PR, so concurrent
-# runs would race on label state.
+# One group per PR (or per ref for pushes to main), so a run only supersedes
+# an older run for the same PR. A single global group cancelled every other
+# PR's run when several were opened together, leaving a red cancelled check
+# on each. Concurrent runs for different PRs are safe: label add/remove is
+# idempotent and each run reads current mergeability from GitHub.
 concurrency:
-  group: conflict-labeler
+  group: conflict-labeler-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
