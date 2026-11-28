@@ -30,7 +30,7 @@
         { "type": "json", "path": "frontend/package.json", "jsonpath": "$.version" },
         { "type": "json", "path": "frontend/package-lock.json", "jsonpath": "$.version" },
         { "type": "json", "path": "frontend/package-lock.json", "jsonpath": "$.packages[''].version" },
-        "charts/rampart/Chart.yaml"
+        { "type": "generic", "path": "charts/rampart/Chart.yaml" }
       ]
     }
   }
