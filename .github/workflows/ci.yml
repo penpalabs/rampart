@@ -92,6 +92,8 @@ jobs:
       # work and Postgres-only ones must 501 — never panic (release = abort).
       - name: test api on sqlite (no request may panic)
         run: cargo test -p rampart-api --features sqlite --test sqlite_backend
+      - name: test api on sqlite (OTLP ingest round-trip)
+        run: cargo test -p rampart-api --features sqlite --test telemetry_backends
 
   backend-mysql:
     name: backend · mysql backend (multi-DB P2)
@@ -127,6 +129,8 @@ jobs:
         run: "cargo test -p rampart-db --features mysql --lib mysql::"
       - name: test (mysql secret settings sealed at rest)
         run: cargo test -p rampart-db --features mysql --test settings_secrets
+      - name: test api on mysql (OTLP ingest round-trip)
+        run: cargo test -p rampart-api --features mysql --test telemetry_backends
 
   backend-test:
     name: backend · cargo test --workspace
