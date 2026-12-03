@@ -1,12 +1,11 @@
 # Multi-DB backing store — design & phased plan
 
-Status: **DESIGN / NOT STARTED.** Owner asked Rampart to support more than
-Postgres ("Postgres/MySQL/SQLite/Mongo/Cassandra — all"). This document is the
-result of a design pass (5-agent design workflow + an adversarial critique that
-re-verified every load-bearing number against the tree). It is the plan of
-record. **No implementation has begun**; the first real phase is owner-gated
-(see "Recommendation" — it is a quarter-scale effort and conflicts in timing
-with the in-flight multi-tenancy Phase 6 work).
+Status: **P0 (the `Store` seam), P1 (SQLite) and P2 (MySQL) have shipped,
+with CI lanes for both new backends. Feature parity is in progress.** See
+[Current status](#current-status-2026-12-02) for what works where. The rest of
+this document is the original design pass (owner asked for
+"Postgres/MySQL/SQLite/Mongo/Cassandra — all"), kept as the record of why the
+tiers look the way they do.
 
 The honest framing, up front: **Postgres is the full-feature tier; every other
 engine is a capability *subset*, not parity.** RLS DB-enforcement, foreign keys,
@@ -16,6 +15,43 @@ compile-checked queries do **not** all survive the trip to every engine. Promisi
 truthfully offer is: PG = reference/default/full; SQLite = single-binary/homelab
 subset; MySQL = relational subset for shops with MySQL ops; Mongo/Cassandra =
 from-scratch query layers, demand-gated.
+
+---
+
+## Current status (2026-12-02)
+
+The backend is picked by `DATABASE_URL` (`postgres://`, `mysql://`,
+`sqlite:`). MySQL and SQLite need a binary built with the `mysql` / `sqlite`
+cargo feature; **the published image doesn't enable them yet.**
+
+| | Postgres | MySQL | SQLite |
+|---|---|---|---|
+| `Store` seam implemented | all | all 428 methods | 256 of 431 (24 domains still `Unsupported`) |
+| Routes still on the Postgres-only `AppState::pool()` | work | **501** | **501** |
+| RLS tenant isolation, advisory-lock HA leader | yes | no (PG-only extras) | no (PG-only extras) |
+| CI lane | `backend · cargo test --workspace` | `backend · mysql backend (multi-DB P2)` | `backend · sqlite backend (multi-DB P1)` |
+
+The routes that still need `pool()`, and so return 501 on MySQL and SQLite:
+
+- Telemetry ingest auth and head sampling (`ingest_util.rs`): OTLP traces/logs,
+  profiles, Prometheus remote-write, syslog, and the ingest-token / sampling
+  settings endpoints.
+- RUM ingest, error-event symbolication.
+- Monitor uptime history and rollups, retention settings (`prune`).
+- Health details. API-key rate limiting **fails open** (no durable counter).
+- `rampart-api seed-demo`.
+
+SQLite domains not yet ported (method counts): error_tracking 22,
+status_pages 18, routing 12, incidents 12, subscribers 11, monitor_groups 11,
+metrics 9, rum 8, on_call 7, webpush 6, profiles 6, ingest_tokens 6,
+templates 5, ingest_keys 5, incident_templates 5, source_maps 4,
+recovery_codes 4, monitor_templates 4, monitor_presets 4, silences 3,
+deploy_markers 3, api_keys 3, oidc_state 2, compliance 1.
+
+The parity work is tracked in
+[#163](https://github.com/penpalabs/rampart/issues/163), one small PR per
+slice. MongoDB stays a separate, time-boxed spike after it (uptime core only,
+with a go/no-go write-up); Cassandra stays declined.
 
 ---
 
