@@ -2,7 +2,7 @@
 
 Status: **P0 (the `Store` seam), P1 (SQLite) and P2 (MySQL) have shipped,
 with CI lanes for both new backends. Feature parity is in progress.** See
-[Current status](#current-status-2026-12-02) for what works where. The rest of
+[Current status](#current-status-2026-12-03) for what works where. The rest of
 this document is the original design pass (owner asked for
 "Postgres/MySQL/SQLite/Mongo/Cassandra — all"), kept as the record of why the
 tiers look the way they do.
@@ -18,7 +18,7 @@ from-scratch query layers, demand-gated.
 
 ---
 
-## Current status (2026-12-02)
+## Current status (2026-12-03)
 
 The backend is picked by `DATABASE_URL` (`postgres://`, `mysql://`,
 `sqlite:`). MySQL and SQLite need a binary built with the `mysql` / `sqlite`
@@ -26,25 +26,28 @@ cargo feature; **the published image doesn't enable them yet.**
 
 | | Postgres | MySQL | SQLite |
 |---|---|---|---|
-| `Store` seam implemented | all | all 428 methods | 256 of 431 (24 domains still `Unsupported`) |
+| `Store` seam implemented | all | all 428 methods | 261 of 431 (23 domains still `Unsupported`) |
 | Routes still on the Postgres-only `AppState::pool()` | work | **501** | **501** |
 | RLS tenant isolation, advisory-lock HA leader | yes | no (PG-only extras) | no (PG-only extras) |
 | CI lane | `backend · cargo test --workspace` | `backend · mysql backend (multi-DB P2)` | `backend · sqlite backend (multi-DB P1)` |
 
 The routes that still need `pool()`, and so return 501 on MySQL and SQLite:
 
-- Telemetry ingest auth and head sampling (`ingest_util.rs`): OTLP traces/logs,
-  profiles, Prometheus remote-write, syslog, and the ingest-token / sampling
-  settings endpoints.
 - RUM ingest, error-event symbolication.
-- Monitor uptime history and rollups, retention settings (`prune`).
+- The retention settings endpoint.
+- Monitor uptime history and rollups, retention pruning (`prune`).
 - Health details. API-key rate limiting **fails open** (no durable counter).
 - `rampart-api seed-demo`.
+
+Telemetry ingest auth (ingest keys, the global telemetry token) and head
+sampling go through the seam, so OTLP traces/logs, Prometheus remote-write,
+syslog and profiles ingest work on MySQL, and all but profiles on SQLite
+(the profiles domain is not ported there yet, so that write answers 501).
 
 SQLite domains not yet ported (method counts): error_tracking 22,
 status_pages 18, routing 12, incidents 12, subscribers 11, monitor_groups 11,
 metrics 9, rum 8, on_call 7, webpush 6, profiles 6, ingest_tokens 6,
-templates 5, ingest_keys 5, incident_templates 5, source_maps 4,
+templates 5, incident_templates 5, source_maps 4,
 recovery_codes 4, monitor_templates 4, monitor_presets 4, silences 3,
 deploy_markers 3, api_keys 3, oidc_state 2, compliance 1.
 
