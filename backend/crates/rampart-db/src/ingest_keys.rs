@@ -18,7 +18,7 @@ const TOKEN_PREFIX: &str = "ingk_";
 const TOKEN_BODY_LEN: usize = 40;
 const ALPHA: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-fn generate_token() -> String {
+pub(crate) fn generate_token() -> String {
     use rand::Rng;
     let mut rng = rand::thread_rng();
     let body: String = (0..TOKEN_BODY_LEN)
