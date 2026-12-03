@@ -129,6 +129,10 @@ jobs:
         run: "cargo test -p rampart-db --features mysql --lib mysql::"
       - name: test (mysql secret settings sealed at rest)
         run: cargo test -p rampart-db --features mysql --test settings_secrets
+      # The api build below embeds frontend/dist/ via rust-embed, which errors at
+      # compile time if the folder is absent (same stub as the sqlite lane).
+      - name: Stub embedded frontend bundle
+        run: mkdir -p ../frontend/dist && touch ../frontend/dist/index.html
       - name: test api on mysql (OTLP ingest round-trip)
         run: cargo test -p rampart-api --features mysql --test telemetry_backends
 
