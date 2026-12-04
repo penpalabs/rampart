@@ -2,7 +2,7 @@
 
 Status: **P0 (the `Store` seam), P1 (SQLite) and P2 (MySQL) have shipped,
 with CI lanes for both new backends. Feature parity is in progress.** See
-[Current status](#current-status-2026-12-03) for what works where. The rest of
+[Current status](#current-status) for what works where. The rest of
 this document is the original design pass (owner asked for
 "Postgres/MySQL/SQLite/Mongo/Cassandra — all"), kept as the record of why the
 tiers look the way they do.
@@ -18,7 +18,9 @@ from-scratch query layers, demand-gated.
 
 ---
 
-## Current status (2026-12-03)
+## Current status
+
+_Last updated 2026-12-03._
 
 The backend is picked by `DATABASE_URL` (`postgres://`, `mysql://`,
 `sqlite:`). MySQL and SQLite need a binary built with the `mysql` / `sqlite`
