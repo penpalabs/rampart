@@ -8,13 +8,13 @@
 
 An open-source alternative to **Uptime Kuma**, **Pingdom**, **Sentry** and **Datadog** that runs on your own hardware.
 
-**One Rust binary. Postgres, MySQL, or SQLite. 42 probe kinds. 129 notification channels.**<br/>
+**One Rust binary. Postgres (MySQL and SQLite in beta). 42 probe kinds. 129 notification channels.**<br/>
 Uptime + status pages, **error tracking, distributed traces, logs, and RUM** — one binary, no SaaS.<br/>
 Tier alerting • On-call rotations • Multi-step synthetics • **SSO (OIDC)** • **HA (leader election)** • encrypted secrets • SSRF-guarded probes • tamper-evident audit • 2FA.
 
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-dea584.svg?logo=rust)](https://www.rust-lang.org/)
-[![Database](https://img.shields.io/badge/database-Postgres%20%C2%B7%20MySQL%20%C2%B7%20SQLite-336791.svg?logo=postgresql)](docs/design/MULTI_DB.md)
+[![Database](https://img.shields.io/badge/database-Postgres%20%C2%B7%20MySQL%2FSQLite%20beta-336791.svg?logo=postgresql)](docs/design/MULTI_DB.md#current-status)
 [![Probes](https://img.shields.io/badge/probes-42-brightgreen.svg)](#-42-probe-kinds)
 [![Channels](https://img.shields.io/badge/channels-129-brightgreen.svg)](#-129-notification-channels)
 [![Bundle](https://img.shields.io/badge/binary-~10%20MB-informational.svg)](#-why-rampart)
@@ -61,7 +61,7 @@ We built Rampart because we were tired of choosing between bloated SaaS tools an
 | Feature | The Rampart Way |
 | :--- | :--- |
 | 📦 **One Binary** | Frontend embedded via `rust-embed`. ~10 MB stripped release binary. No Node runtime on the host. |
-| 🗄️ **Pluggable backing store** | Postgres (default + full-feature reference), MySQL/MariaDB, or single-file SQLite — picked by the `DATABASE_URL` scheme. No proprietary stores. |
+| 🗄️ **Pluggable backing store** | Postgres (default, every feature). MySQL/MariaDB and single-file SQLite are in beta — picked by the `DATABASE_URL` scheme; see [what works where](docs/design/MULTI_DB.md#current-status). No proprietary stores. |
 | 🦀 **Pure-Rust Crypto** | Web Push (RFC 8291) hand-rolled with `p256` + `aes-gcm`. No `aws-lc-rs` / `openssl` dragged in. |
 | ⚡ **Live, Not Polled** | Server-Sent Events stream heartbeats to the dashboard; the UI never refreshes from cache. |
 | 🕵️ **Zero Telemetry** | Nothing phones home. Self-hosted means *actually* self-hosted. |
@@ -70,7 +70,7 @@ We built Rampart because we were tired of choosing between bloated SaaS tools an
 ### How it compares
 
 - **vs. SaaS (Datadog / Pingdom / Site24x7)** — Lives on your hardware, no per-monitor pricing, no log-volume bills, no data leaving your perimeter.
-- **vs. Uptime Kuma and other self-hosted status monitors** — Broader probe catalog (DBs, banner protocols, Kafka, RADIUS, NTP), proper tag routing with folder ancestor inheritance, real audit log, a pluggable backing store (Postgres / MySQL / SQLite), multi-tenant organizations, and a single Rust binary instead of a Node runtime + headless Chromium.
+- **vs. Uptime Kuma and other self-hosted status monitors** — Broader probe catalog (DBs, banner protocols, Kafka, RADIUS, NTP), proper tag routing with folder ancestor inheritance, real audit log, a pluggable backing store (Postgres, with MySQL / SQLite in beta), multi-tenant organizations, and a single Rust binary instead of a Node runtime + headless Chromium.
 - **vs. roll-your-own Prometheus blackbox** — Out of the box: status pages, incident posting, maintenance windows, dependency-aware alerting, and 129 outbound channels.
 - **vs. a separate APM/error stack (Datadog / Sentry / Grafana LGTM)** — Error tracking, traces, logs, RUM, and continuous profiling (flamegraphs) live in the *same* binary as your uptime checks, speak OpenTelemetry + Sentry + pprof wire formats (no proprietary agent), and alert through the same channels — instead of standing up and paying for a second platform.
 
@@ -168,7 +168,7 @@ an error issue jumps to its trace, and a browser exception becomes an error issu
 | 🌐 **Proxies** | HTTP/SOCKS proxy registry; HTTP-family monitors route through their assigned proxy. |
 | 📜 **Cert Tracking** | Auto-inspect leaf cert on HTTPS monitors every hour. Days-left badge on detail page. |
 | 🏢 **Multi-tenancy** | Organizations with per-org RBAC, an org switcher, and OIDC→org mapping. Every tenant root is `org_id`-stamped on write and read-filtered. Optional Postgres **row-level security** (`RAMPART_RLS=1`) enforces isolation at the database, not just the app layer. |
-| 🗄️ **Pluggable backing store** | Postgres (full-feature reference + default), MySQL/MariaDB, or single-file SQLite — selected by the `DATABASE_URL` scheme; every domain is exercised by per-backend tests. See [`docs/design/MULTI_DB.md`](docs/design/MULTI_DB.md). |
+| 🗄️ **Pluggable backing store** | Postgres is the default and supports every feature. MySQL/MariaDB and single-file SQLite are **beta**: MySQL runs most features; SQLite runs a smaller subset (incidents, status pages, routing and error tracking are not ported yet). Both still answer `501` for RUM, uptime history and retention. Each backend has its own CI lane. See the [current status](docs/design/MULTI_DB.md#current-status); parity is tracked in [#163](https://github.com/penpalabs/rampart/issues/163). |
 
 ---
 
@@ -225,7 +225,7 @@ DATABASE_URL=postgres://rampart:rampart@localhost:5432/rampart \
 ```
 
 *Postgres needs no extra feature flag. For the other backends, build the API crate
-with the matching feature and point `DATABASE_URL` at it:* `cargo build --release -p rampart-api --features mysql` *(then `DATABASE_URL=mysql://…`)* *or* `--features sqlite` *(then `DATABASE_URL=sqlite:rampart.db`).*
+with the matching feature and point `DATABASE_URL` at it:* `cargo build --release -p rampart-api --features mysql` *(then `DATABASE_URL=mysql://…`)* *or* `--features sqlite` *(then `DATABASE_URL=sqlite:rampart.db`). The published image and release binaries are Postgres-only for now, and both are [beta](docs/design/MULTI_DB.md#current-status).*
 
 ### ☸️ Kubernetes (Helm)
 
@@ -242,6 +242,8 @@ helm install rampart oci://ghcr.io/penpalabs/charts/rampart \
 ```
 
 Full guide: [**docs/KUBERNETES.md**](docs/KUBERNETES.md) · chart: [`charts/rampart`](charts/rampart).
+
+> **Signed releases.** The container image and the Helm chart are signed with keyless cosign (Sigstore); the image and the release binaries carry SLSA build provenance, and every release ships an SBOM. Verify before you deploy: [docs/RELEASING.md → Verifying a release](docs/RELEASING.md#verifying-a-release).
 
 ### 🛠️ Dev Mode (Hot Reload)
 
@@ -264,7 +266,7 @@ All configuration is done via environment variables. Defaults are in `backend/.e
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | `postgres://...` | Backing-store connection string; the **scheme picks the store**: `postgres://…` (default, full-feature reference), `mysql://…` (relational tier — build with `--features mysql`), or `sqlite:rampart.db` (single-file/homelab — build with `--features sqlite`). Pool size 16; bump for prod. |
+| `DATABASE_URL` | `postgres://...` | Backing-store connection string; the **scheme picks the store**: `postgres://…` (default, full-feature reference), `mysql://…` (beta — build with `--features mysql`), or `sqlite:rampart.db` (beta, single-file/homelab — build with `--features sqlite`). Pool size 16; bump for prod. |
 | `DATABASE_POOL_SIZE` | `16` | Max connections in the database pool. |
 | `RAMPART_RLS` | _(unset)_ | Set `1` to enable Postgres row-level security for tenant isolation at the database layer (defense-in-depth on top of app-level org filtering). Postgres only. |
 | `BIND_ADDR` | `0.0.0.0:3000` | Use `127.0.0.1:3000` if behind a reverse proxy. |
@@ -464,12 +466,13 @@ cat backup_2024-01-01.sql | docker exec -i rampart-postgres-1 psql -U rampart ra
 
 Rampart covers the vast majority of self-hosted uptime + observability use cases. On the horizon (deliberately out-of-scope items live in [CONTRIBUTING.md](CONTRIBUTING.md#scope-read-this-first)):
 
-- [ ] **Document-store backends** — MongoDB / Cassandra backing stores. The relational tier (Postgres / MySQL / SQLite) ships today; these are demand-gated from-scratch query layers — see [`docs/design/MULTI_DB.md`](docs/design/MULTI_DB.md).
+- [ ] **MySQL / SQLite parity** — both backends are in beta; the remaining features move off Postgres-only code one small slice at a time ([#163](https://github.com/penpalabs/rampart/issues/163)), then ship in the published image.
+- [ ] **MongoDB** — a time-boxed spike on the uptime core with a go/no-go write-up ([#169](https://github.com/penpalabs/rampart/issues/169)). Cassandra stays declined — see [`docs/design/MULTI_DB.md`](docs/design/MULTI_DB.md).
 - [ ] **Enterprise SSO** — SAML + SCIM user provisioning (OIDC ships today).
 - [ ] **Horizontal probe sharding** — partition the monitor set across replicas for very large fleets (leader-election HA ships today).
 - [ ] **Compliance evidence** — SOC 2 / ISO 27001 / GDPR report bundles (access-review snapshot + GDPR export/erasure already ship).
 
-**✅ Recently shipped** (was on this roadmap): a Prometheus `/metrics` exporter, per-API-key rate limiting, read-only RBAC roles, multi-tenant organizations with optional Postgres RLS, and MySQL + SQLite backing stores.
+**✅ Recently shipped** (was on this roadmap): a Prometheus `/metrics` exporter, per-API-key rate limiting, read-only RBAC roles, multi-tenant organizations with optional Postgres RLS, MySQL + SQLite backing stores (beta), and signed releases (cosign-signed image and Helm chart, build provenance for the binaries).
 
 *Have a feature request? [Open a Discussion](https://github.com/penpalabs/rampart/discussions) before submitting a PR to ensure it aligns with our scope.*
 
