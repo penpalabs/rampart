@@ -9,8 +9,8 @@
 > mechanics live elsewhere — don't duplicate them, reference them:
 > - Plan / runbook / judging narrative → [`HACKATHON.md`](HACKATHON.md)
 > - Paste-ready Devpost write-up → [`HACKATHON_SUBMISSION.md`](HACKATHON_SUBMISSION.md)
-> - Deploy mechanics (Aurora / AWS / Vercel / v0) → [`deploy/aws-vercel.md`](deploy/aws-vercel.md)
-> - The live demo stack this script films against → [`../examples/everything/README.md`](../examples/everything/README.md)
+> - Deploy mechanics (Aurora / AWS / Vercel / v0) → [`deploy/aws-vercel.md`](../../deploy/aws-vercel.md)
+> - The live demo stack this script films against → [`../examples/everything/README.md`](../../../examples/everything/README.md)
 >
 > Everything in the script maps to **shipped** code (workspace at v0.156.0) and a
 > tier the `examples/everything` stack genuinely fills with **real** data — no

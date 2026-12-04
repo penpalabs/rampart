@@ -11,11 +11,10 @@ copyright: AGPL-3.0 · self-hosted · zero telemetry
 
 docs_dir: docs
 
-# Hackathon submission notes (incl. the Vercel + AWS deploy guides) stay in
-# the repo but off the public site (and out of its search index / sitemap).
+# Archived notes (the hackathon submission) and the Vercel + AWS deploy guides
+# stay in the repo but off the public site (and out of its search index / sitemap).
 exclude_docs: |
-  HACKATHON*.md
-  hackathon/
+  archive/
   DEPLOY.md
   deploy/aws-vercel.md
   assets/screenshots/README.md

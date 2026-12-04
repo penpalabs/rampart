@@ -5,7 +5,7 @@ The **single source of truth** for the H0 Devpost entry
 maps to a real, verifiable Rampart capability — no vaporware.
 
 - The click-by-click **deploy mechanics** (Aurora, AWS hosting, Vercel, v0) live
-  in [`deploy/aws-vercel.md`](deploy/aws-vercel.md). This doc is the **plan + the
+  in [`deploy/aws-vercel.md`](../../deploy/aws-vercel.md). This doc is the **plan + the
   copy + the checklist**; that doc is the **how-to**.
 - Owner-action gates (need a human / account / recording) are flagged
   **🔴 OWNER** throughout.
@@ -396,8 +396,8 @@ Mark `[x]` and note the owner. 🔴 = needs a human action (account/recording/UI
 
 ## 9. Reference index
 
-- Deploy mechanics (Aurora / AWS / Vercel / v0): [`deploy/aws-vercel.md`](deploy/aws-vercel.md)
-- Self-host setup paths: [`SETUP.md`](SETUP.md)
-- The live demo stack: [`DEMO.md`](DEMO.md) + [`../examples/everything/README.md`](../examples/everything/README.md)
-- Multi-tenancy design: [`MULTITENANCY.md`](MULTITENANCY.md)
-- Single-box deploy artifacts (systemd, backups, reverse proxy): [`deploy/README.md`](deploy/README.md)
+- Deploy mechanics (Aurora / AWS / Vercel / v0): [`deploy/aws-vercel.md`](../../deploy/aws-vercel.md)
+- Self-host setup paths: [`SETUP.md`](../../SETUP.md)
+- The live demo stack: [`DEMO.md`](../../DEMO.md) + [`../examples/everything/README.md`](../../../examples/everything/README.md)
+- Multi-tenancy design: [`MULTITENANCY.md`](../../MULTITENANCY.md)
+- Single-box deploy artifacts (systemd, backups, reverse proxy): [`deploy/README.md`](../../deploy/README.md)

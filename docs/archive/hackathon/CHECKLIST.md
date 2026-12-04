@@ -5,7 +5,7 @@
 > Legend: ✅ ready in-repo now · ⬜ needs owner (account / deploy / recording / UI).
 >
 > The paste-ready copy is in [`SUBMISSION.md`](SUBMISSION.md). Deploy mechanics:
-> [`../DEPLOY.md`](../DEPLOY.md) + [`../deploy/aws-vercel.md`](../deploy/aws-vercel.md).
+> [`../DEPLOY.md`](../../DEPLOY.md) + [`../deploy/aws-vercel.md`](../../deploy/aws-vercel.md).
 > The zero-to-live runbook is [`GO_LIVE.md`](GO_LIVE.md); the demo-video script +
 > screenshot list is [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md). Everything below maps to
 > shipped code at workspace **v0.157.12**.

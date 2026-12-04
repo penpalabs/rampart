@@ -5,9 +5,9 @@
 > Every command is pulled from the verified deploy docs — nothing invented.
 >
 > Source docs (read if a step needs more detail):
-> [`../DEPLOY.md`](../DEPLOY.md) · [`../deploy/aws-vercel.md`](../deploy/aws-vercel.md) ·
-> [`../../deploy/compose.aws.yaml`](../../deploy/compose.aws.yaml) ·
-> [`../../deploy/aws.env.example`](../../deploy/aws.env.example).
+> [`../DEPLOY.md`](../../DEPLOY.md) · [`../deploy/aws-vercel.md`](../../deploy/aws-vercel.md) ·
+> [`../../deploy/compose.aws.yaml`](../../../deploy/compose.aws.yaml) ·
+> [`../../deploy/aws.env.example`](../../../deploy/aws.env.example).
 > The paste-ready Devpost copy is in [`SUBMISSION.md`](SUBMISSION.md); the video
 > shot list in [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md).
 >
@@ -25,7 +25,7 @@ Vercel can host the SPA but **not** the backend — Rampart is a long-lived proc
 election), not a serverless function. It runs in the **same VPC** as Aurora.
 
 - **EC2 + docker compose — SIMPLEST, recommended for a deadline.** One box, one
-  `docker compose up -d` using the committed [`deploy/compose.aws.yaml`](../../deploy/compose.aws.yaml).
+  `docker compose up -d` using the committed [`deploy/compose.aws.yaml`](../../../deploy/compose.aws.yaml).
   Fewest moving parts, fully copy-paste. **This runbook uses it.** (Caveat: you
   put a TLS reverse proxy in front, step 3.)
 - **Amazon ECS Express Mode** — the AWS-native, least-ops managed path (AWS's
@@ -33,9 +33,9 @@ election), not a serverless function. It runs in the **same VPC** as Aurora.
   `aws ecs create-express-gateway-service` call provisions Fargate + ALB +
   autoscaling from your ECR image; set container port `3000` and health-check
   path `/readyz`. Use this if you want it managed — details in
-  [`../deploy/aws-vercel.md` §2](../deploy/aws-vercel.md).
+  [`../deploy/aws-vercel.md` §2](../../deploy/aws-vercel.md).
 - **ECS Fargate + ALB** — most "AWS-native" for the writeup; fully manual.
-  [`../deploy/aws-vercel.md` §2 Option B](../deploy/aws-vercel.md).
+  [`../deploy/aws-vercel.md` §2 Option B](../../deploy/aws-vercel.md).
 
 The Vercel + Aurora + smoke-test steps are identical whichever you pick.
 
@@ -55,7 +55,7 @@ The Vercel + Aurora + smoke-test steps are identical whichever you pick.
 ## 1. Provision Aurora PostgreSQL
 
 Console path (fastest one-off) — full detail in
-[`../deploy/aws-vercel.md` §1](../deploy/aws-vercel.md):
+[`../deploy/aws-vercel.md` §1](../../deploy/aws-vercel.md):
 
 1. **RDS → Create database.**
 2. Engine **Aurora (PostgreSQL Compatible)**, a recent 15.x/16.x version.
@@ -129,7 +129,7 @@ postgres://rampart:STRONG-PASSWORD@rampart.cluster-xxxx.us-east-1.rds.amazonaws.
    secrets-at-rest. For the **demo recording**, leave it **unset** so live
    monitor-flip notification deliveries work (the published image has an upstream
    flip-path decrypt quirk when a key is set; see
-   [`../deploy/aws-vercel.md` §2](../deploy/aws-vercel.md)). Show live deliveries
+   [`../deploy/aws-vercel.md` §2](../../deploy/aws-vercel.md)). Show live deliveries
    **or** encryption-at-rest, not both.
 
 3. Pin the image tag in the compose file (it defaults to `:latest`) and bring it
@@ -160,7 +160,7 @@ The compose file binds plain HTTP on `3000`; put a TLS-terminating reverse proxy
 in front (Caddy is the least-config). The public HTTPS hostname it serves is your
 **API origin** for the Vercel rewrite — e.g. `https://api.example.com` or, with no
 custom domain, the EC2 public DNS behind Caddy's automatic-HTTPS for that host.
-Proxy snippets are in [`../deploy/README.md`](../deploy/README.md).
+Proxy snippets are in [`../deploy/README.md`](../../deploy/README.md).
 
 > If you instead chose **ECS Express / Fargate + ALB**, the platform gives you the
 > HTTPS endpoint directly (ALB DNS or App Runner-style URL) — that is your API
@@ -187,9 +187,9 @@ The SPA calls the API with **relative paths** (`fetch('/v1/...')`,
 `credentials: 'same-origin'`) and there is **no `VITE_API_BASE`** env. CORS is
 `allow_origin(Any)` **without** `allow_credentials`, so a cross-origin call can't
 carry the session cookie. The fix is a Vercel **same-origin `/v1` rewrite** — no
-CORS, no code change. (Full rationale: [`../deploy/aws-vercel.md` §3](../deploy/aws-vercel.md).)
+CORS, no code change. (Full rationale: [`../deploy/aws-vercel.md` §3](../../deploy/aws-vercel.md).)
 
-1. Edit [`frontend/vercel.json`](../../frontend/vercel.json) — replace the four
+1. Edit [`frontend/vercel.json`](../../../frontend/vercel.json) — replace the four
    `https://api.YOURDOMAIN` placeholders with your **API origin from step 3**:
 
    ```json
@@ -235,7 +235,7 @@ In [v0.app](https://v0.app), prompt for a dark, technical SaaS landing page for
 Rampart with a feature grid and a **Sign in** CTA, then **Deploy to Vercel** (one
 click). Point the CTA at the operator-console URL from step 5. The shell is the
 headline "published Vercel project link"; the console SPA is the app it fronts.
-Full prompt + steps: [`../deploy/aws-vercel.md` §4](../deploy/aws-vercel.md).
+Full prompt + steps: [`../deploy/aws-vercel.md` §4](../../deploy/aws-vercel.md).
 
 ---
 
@@ -255,14 +255,14 @@ docker run --rm \
 > `examples/everything` stack instead (real OTLP / RUM / Sentry / Prometheus /
 > flapping monitors / 2-org isolation) and cut to the live Aurora console for the
 > DB proof — see [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) and
-> [`../deploy/aws-vercel.md` §5](../deploy/aws-vercel.md). The seed above is for
+> [`../deploy/aws-vercel.md` §5](../../deploy/aws-vercel.md). The seed above is for
 > populating the *deployed* dashboard for screenshots.
 
 ---
 
 ## 8. Smoke test (end to end) — gate before recording
 
-From [`../DEPLOY.md`](../DEPLOY.md):
+From [`../DEPLOY.md`](../../DEPLOY.md):
 
 1. **Backend reachable + DB live** (200 only when the Aurora pool serves a query):
    ```bash
@@ -288,7 +288,7 @@ From [`../DEPLOY.md`](../DEPLOY.md):
 | Asset | How |
 |---|---|
 | **AWS-DB-usage screenshot** | RDS console → your `rampart` Aurora cluster: engine *Aurora PostgreSQL*, status *Available*, writer endpoint, **Monitoring** tab (live CPU/connections). Plus the backend env showing `DATABASE_URL=postgres://…?sslmode=require` with the **password redacted**. Bonus: the `select count(*) from _sqlx_migrations;` output. |
-| **Architecture diagram (PNG/SVG)** | Export the Mermaid block in [`SUBMISSION.md`](SUBMISSION.md) (ASCII fallback in [`../DEPLOY.md`](../DEPLOY.md)) via mermaid.live / draw.io / Excalidraw. |
+| **Architecture diagram (PNG/SVG)** | Export the Mermaid block in [`SUBMISSION.md`](SUBMISSION.md) (ASCII fallback in [`../DEPLOY.md`](../../DEPLOY.md)) via mermaid.live / draw.io / Excalidraw. |
 | **Demo video (≤ 3:00, YouTube)** | Record per [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md); upload unlisted/public; copy the link. |
 | **Screenshots gallery** | Feature PNGs exist under `site/assets/screenshots/`; capture the **org-switcher / multi-tenant** shot live, and (high-impact, optional) a terminal of the same binary booting on `DATABASE_URL=sqlite:…`. |
 | **Vercel Project Link + Team ID** | From step 5.3. |
