@@ -1,6 +1,6 @@
 # Deploy Rampart on AWS (Aurora PostgreSQL) + Vercel — H0 hackathon path
 
-Companion to [`../HACKATHON.md`](../HACKATHON.md). That doc is the submission
+Companion to [`../archive/hackathon/HACKATHON.md`](../archive/hackathon/HACKATHON.md). That doc is the submission
 playbook; **this** doc is the click-by-click deploy guide it references. It gets
 Rampart running with the exact topology the H0 rules require:
 
@@ -30,8 +30,8 @@ artifact you author is a `vercel.json` and a v0 shell project.
 | `aws` CLI | `brew install awscli` / `apt install awscli` | Optional — console works too. `aws configure` with your access keys. |
 | Local Docker | already have it | Only needed if you want to smoke-test against Aurora before deploying. |
 
-The published backend image is **`ghcr.io/pen-pal/rampart:latest`** (pin a tag,
-e.g. `ghcr.io/pen-pal/rampart:0.150.5` — GHCR tags strip the leading `v`). It is
+The published backend image is **`ghcr.io/penpalabs/rampart:latest`** (pin a tag,
+e.g. `ghcr.io/penpalabs/rampart:X.Y.Z`, the [latest release](https://github.com/penpalabs/rampart/releases/latest) without the leading `v`). It is
 public; no auth needed to pull. It already runs migrations on boot and exposes
 `/healthz` + `/readyz` on port **3000**.
 
@@ -207,12 +207,12 @@ Aurora cluster.
    **Mirror the image to ECR first:**
    ```bash
    aws ecr create-repository --repository-name rampart
-   docker pull ghcr.io/pen-pal/rampart:0.150.5
-   docker tag  ghcr.io/pen-pal/rampart:0.150.5 \
-     <acct>.dkr.ecr.us-east-1.amazonaws.com/rampart:0.150.5
+   docker pull ghcr.io/penpalabs/rampart:X.Y.Z
+   docker tag  ghcr.io/penpalabs/rampart:X.Y.Z \
+     <acct>.dkr.ecr.us-east-1.amazonaws.com/rampart:X.Y.Z
    aws ecr get-login-password | docker login --username AWS --password-stdin \
      <acct>.dkr.ecr.us-east-1.amazonaws.com
-   docker push <acct>.dkr.ecr.us-east-1.amazonaws.com/rampart:0.150.5
+   docker push <acct>.dkr.ecr.us-east-1.amazonaws.com/rampart:X.Y.Z
    ```
 2. Service settings: port **3000**, the env vars above (put `DATABASE_URL` +
    `RAMPART_SECRET_KEY` in **Secrets** via Secrets Manager, not plaintext).
@@ -245,7 +245,7 @@ Aurora cluster.
      -e RAMPART_SECRET_KEY="$(openssl rand -hex 32)" \
      -e RAMPART_LOG_FORMAT=json \
      --cap-drop ALL --cap-add NET_RAW --security-opt no-new-privileges:true \
-     ghcr.io/pen-pal/rampart:0.150.5
+     ghcr.io/penpalabs/rampart:X.Y.Z
    ```
 3. Put Caddy/nginx in front for TLS (see `README.md` in this dir). The public
    HTTPS hostname is your **API origin**.
@@ -270,7 +270,7 @@ stack, run the seeder against Aurora once:
 # EC2 example (App Runner has no exec; run from any box that can reach Aurora):
 docker run --rm \
   -e DATABASE_URL='postgres://rampart:PASS@<cluster-endpoint>:5432/rampart?sslmode=require' \
-  ghcr.io/pen-pal/rampart:0.150.5 rampart-api seed-demo
+  ghcr.io/penpalabs/rampart:X.Y.Z rampart-api seed-demo
 ```
 
 ---

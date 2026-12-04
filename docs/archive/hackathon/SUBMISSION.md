@@ -6,8 +6,8 @@
 > same-origin `/v1` rewrite) with a **v0**-scaffolded Next.js landing shell.
 >
 > Every claim below maps to shipped code at workspace version **0.157.12**.
-> The deploy mechanics live in [`../DEPLOY.md`](../DEPLOY.md) and
-> [`../deploy/aws-vercel.md`](../deploy/aws-vercel.md); the demo shot list lives in
+> The deploy mechanics live in [`../DEPLOY.md`](../../DEPLOY.md) and
+> [`../deploy/aws-vercel.md`](../../deploy/aws-vercel.md); the demo shot list lives in
 > [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md), the zero-to-live runbook in
 > [`GO_LIVE.md`](GO_LIVE.md), and the field-by-field readiness state in
 > [`CHECKLIST.md`](CHECKLIST.md).
@@ -228,7 +228,7 @@ flowchart TB
 ```
 
 > The plain-ASCII version of this diagram (for tools that don't render Mermaid)
-> lives in [`../DEPLOY.md`](../DEPLOY.md). Export either to PNG/SVG for the Devpost
+> lives in [`../DEPLOY.md`](../../DEPLOY.md). Export either to PNG/SVG for the Devpost
 > upload.
 
 ## Challenges we ran into
@@ -430,7 +430,7 @@ docker compose up -d
 Open <http://localhost:3000> — the first visit creates the admin account and
 migrations run on boot. To populate every tier with a representative slice of demo
 data: `docker compose exec rampart rampart-api seed-demo` (idempotent; everything
-it creates is tagged `[demo]`). See [`../DEMO.md`](../DEMO.md).
+it creates is tagged `[demo]`). See [`../DEMO.md`](../../DEMO.md).
 
 ### The live "everything" stack (real data, every feature)
 
@@ -453,7 +453,7 @@ agent probes a private-only target. See `examples/everything/README.md`.
 
 The cloud deploy — React SPA on **Vercel**, the Rampart binary on **AWS**, managed
 Postgres on **Aurora/RDS** — is documented step by step in
-[`../DEPLOY.md`](../DEPLOY.md) and [`../deploy/aws-vercel.md`](../deploy/aws-vercel.md).
+[`../DEPLOY.md`](../../DEPLOY.md) and [`../deploy/aws-vercel.md`](../../deploy/aws-vercel.md).
 The `frontend/vercel.json` same-origin `/v1` rewrite is already in the repo; only
 the real AWS API origin needs filling at deploy time.
 
