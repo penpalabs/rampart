@@ -2,17 +2,17 @@ apiVersion: v2
 name: rampart
 description: >-
   Self-hosted uptime monitoring and observability — one Rust binary. Status
-  pages, error tracking, traces, logs, RUM, and tier alerting, backed by Postgres.
+  pages, error tracking, traces, logs, RUM, and tier alerting, backed by
+  Postgres.
 type: application
-# Chart version (SemVer) — bump on chart changes; CI publishes this as the OCI
-# artifact tag. Independent of appVersion.
-version: 0.4.0
-# The Rampart release this chart's defaults target.
-appVersion: "0.9.0"
-kubeVersion: ">=1.23.0-0"
-home: https://github.com/pen-pal/rampart
+# Chart version and appVersion both track the Rampart release (the default
+# image tag is appVersion). Release Please bumps them; don't edit by hand.
+version: 0.158.4 # x-release-please-version
+appVersion: "0.158.4" # x-release-please-version
+kubeVersion: '>=1.23.0-0'
+home: https://github.com/penpalabs/rampart
 sources:
-  - https://github.com/pen-pal/rampart
+  - https://github.com/penpalabs/rampart
 maintainers:
   - name: Manish Khadka
     email: unameme@proton.me
@@ -26,11 +26,11 @@ keywords:
   - sentry
   - self-hosted
   - rust
-icon: https://raw.githubusercontent.com/pen-pal/rampart/main/docs/assets/logo.svg
+icon: https://raw.githubusercontent.com/penpalabs/rampart/main/docs/assets/logo.svg
 annotations:
   artifacthub.io/license: AGPL-3.0-only
   artifacthub.io/links: |
     - name: Documentation
-      url: https://pen-pal.github.io/rampart/
+      url: https://penpalabs.github.io/rampart/
     - name: Source
-      url: https://github.com/pen-pal/rampart
+      url: https://github.com/penpalabs/rampart

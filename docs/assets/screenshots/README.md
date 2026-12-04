@@ -26,6 +26,27 @@ The script:
 
 Commit the result. The CI matrix does **not** run this spec — it's explicitly excluded via `testIgnore` in `playwright.config.js` and re-enabled only when `SCREENSHOTS_RUN=1` is set by the npm script.
 
+### From live data (07–21 except 09 and 15, plus the hero shots)
+
+An empty test database makes for sparse screenshots, so the populated views
+are captured from the [`examples/everything`](../../../examples/everything)
+stack, which sends real telemetry from an instrumented demo app. Start it with
+an encryption key (so the "credentials stored unencrypted" banner doesn't
+show), let it run ~30 minutes, then:
+
+```bash
+cd frontend
+RAMPART_URL=http://localhost:3000 RAMPART_PASSWORD=<admin password> npm run screenshots:live
+```
+
+`scripts/screenshots-live.mjs` overwrites the populated shots and both hero
+images. It skips `09-notifications.png` (the demo's channels are placeholders
+named "needs real creds") and `15-service-map.png` (the demo app is a single
+traced service, so there are no cross-service edges); those come from the spec
+above. Before capturing, delete the demo monitors whose targets aren't running
+(the `heavy` profile, LAN discovery, egress needing internet) so the dashboard
+isn't a wall of red.
+
 ## Inventory
 
 | File                              | Surface                                                        |
@@ -37,13 +58,13 @@ Commit the result. The CI matrix does **not** run this spec — it's explicitly 
 | `05-wizard-target.png`            | New-monitor wizard, step 2 (target URL + name)                 |
 | `06-wizard-schedule.png`          | New-monitor wizard, step 3 (cadence + thresholds)              |
 | `07-monitor-detail.png`           | Monitor detail view after a few heartbeats land                |
-| `08-dashboard-populated.png`      | Dashboard with the demo monitor in the list                    |
+| `08-dashboard-populated.png`      | Dashboard with live monitors, SLOs, incidents and maintenance |
 | `09-notifications.png`            | Notification channels list with one webhook channel attached   |
 | `10-status-pages.png`             | Status page builder view                                       |
 | `11-dashboard-dark.png`           | Dashboard in dark theme                                        |
 | `12-errors.png`                   | Error tracking — project + grouped issues                      |
 | `13-traces.png`                   | Traces — recent traces list (service, spans, errors, duration) |
-| `14-trace-waterfall.png`          | Trace detail — span waterfall across services                  |
+| `14-trace-waterfall.png`          | Trace detail — span waterfall (HTTP → middleware → DB/cache)  |
 | `15-service-map.png`              | Traces — service dependency map (`checkout → payments`)        |
 | `16-logs.png`                     | Logs — severity/service-filtered stream                        |
 | `17-rum.png`                      | RUM — Core Web Vitals (p75) + per-page table                   |

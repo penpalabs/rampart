@@ -22,6 +22,15 @@
 - name: documentation
   color: "0075ca"
   description: Docs-only change.
+- name: question
+  color: "d876e3"
+  description: Usage question; usually better in Discussions.
+- name: duplicate
+  color: "cfd3d7"
+  description: Already tracked in another issue or PR.
+- name: invalid
+  color: "e4e669"
+  description: Not a bug, or not actionable.
 
 # ── workflow / automation ───────────────────────────────────────────────
 - name: has-conflicts
@@ -30,12 +39,20 @@
 - name: stale
   color: "795548"
   description: No activity for a while; will be auto-closed.
+# Applied by Release Please to track the release PR. Must exist, or a
+# pending release can't be found and tagged.
+- name: "autorelease: pending"
+  color: "ededed"
+  description: Release PR awaiting merge (Release Please).
+- name: "autorelease: tagged"
+  color: "ededed"
+  description: Release PR merged and tagged (Release Please).
 
 # ── triage helpers ──────────────────────────────────────────────────────
-- name: good-first-issue
+- name: good first issue
   color: "7057ff"
   description: Good for newcomers.
-- name: help-wanted
+- name: help wanted
   color: "008672"
   description: Maintainers would welcome help here.
 - name: pinned

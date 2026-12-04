@@ -34,7 +34,7 @@ The core feature set is shipped (38 probe kinds, 130 notification channels, stat
 - **Additional probe kinds** — anything in the spirit of the existing 29. LDAP, AMQP/RabbitMQ, NATS, Cassandra, SNMP v1 GET, mDNS / SSDP, DNS-over-HTTPS, Whois/RDAP HTTP, etc.
 - **Additional notification channels** — drop a new adapter into `rampart-notifier/src/channels/` following the pattern of the existing 128 native channels.
 - **Importers** — one-shot tools that ingest JSON / CSV / SQLite exports from other self-hosted dashboards. See [`docs/IMPORTERS.md`](docs/IMPORTERS.md) for the supported list, the mapping tables, and how to add a new format. Not background sync.
-- **UI polish + bug-fixes** — see open issues tagged [`good-first-issue`](https://github.com/pen-pal/rampart/labels/good-first-issue) and [`help-wanted`](https://github.com/pen-pal/rampart/labels/help-wanted).
+- **UI polish + bug-fixes** — see open issues tagged [`good first issue`](https://github.com/penpalabs/rampart/labels/good%20first%20issue) and [`help wanted`](https://github.com/penpalabs/rampart/labels/help%20wanted).
 - **Docs** — production deployment recipes, Helm charts, Terraform modules, language-specific push-monitor client snippets.
 
 ### 🚧 Known gaps
@@ -150,6 +150,13 @@ DATABASE_URL=postgres://rampart:rampart@localhost:5432/rampart cargo sqlx prepar
 git add .sqlx
 ```
 
+**Git hooks + secret / workflow scanning**
+Install the hooks once per clone; they scan for secrets on every commit and the full history before every push, and lint workflows when they change. The `security` CI workflow runs the same checks. Details: [`docs/security-scanning.md`](docs/security-scanning.md).
+```bash
+brew install pre-commit gitleaks actionlint
+pre-commit install
+```
+
 **Security Scanning (`cargo-deny`)**
 CI runs a Rust dependency security gate. Reproduce locally before pushing:
 ```bash
@@ -199,10 +206,10 @@ The full CI gate runs all of the above on push + PR — see [`.github/workflows/
 
 - **Branch from `main`.** Name it `kind/short-description` (e.g., `probe/dns`, `fix/scheduler-leak`, `docs/sqlx-cache`).
 - **One concern per PR.** A feature and a refactor must go in separate PRs.
-- **Commit messages:** Short imperative subject (≤70 chars), body explains the *why*. Reference issues like `Fixes #42` when applicable.
+- **PR title = Conventional Commit.** PRs are squash-merged, so the title becomes the commit on `main` and feeds the release notes: `fix(notifier): …`, `feat(checker): …`, `security(api): …`, `deps: …`, `docs: …` (full list and version effects in [`docs/RELEASING.md`](docs/RELEASING.md); the `pr-title` check enforces it). Mark breaking changes with `!` (`feat(api)!: …`). Keep commit bodies explaining the *why*, and reference issues like `Fixes #42`.
 - **No `--no-verify`.** If a git hook fails, fix the underlying issue.
-- **Don't bump versions** in PRs — that's done at release time. The release procedure (single-line bump in `[workspace.package].version`, tag, GitHub release, artifact build) is documented in [`docs/RELEASING.md`](docs/RELEASING.md).
-- **Add a changelog entry.** Drop a one-line note under the appropriate sub-heading (`Added` / `Changed` / `Deprecated` / `Removed` / `Fixed` / `Security`) of the `## [Unreleased]` section in [`CHANGELOG.md`](CHANGELOG.md). The maintainer cuts the section into a versioned block when the release goes out — your PR doesn't need to pick the version number.
+- **Don't bump versions** in PRs. Release Please bumps them in its `release: vX.Y.Z` PR; merging that PR tags, releases and builds everything (see [`docs/RELEASING.md`](docs/RELEASING.md)).
+- **Don't edit `CHANGELOG.md`.** It is generated from PR titles when a release is cut (Release Please). If your change needs operator action on upgrade, say so in the PR description so it can go into the release's upgrade notes.
 
 ---
 
@@ -211,12 +218,12 @@ The full CI gate runs all of the above on push + PR — see [`.github/workflows/
 Before opening an issue:
 
 1. **Check the scope:** Ensure it doesn't fall into the [Out of Scope](#-out-of-scope) list above — those PRs get closed as `wontfix`.
-2. **Search existing alerts:** The Dependabot + CodeQL panels under [Security](https://github.com/pen-pal/rampart/security) already track most known dependency / static-analysis issues with the accepted ones documented in [`docs/SECURITY-DEBT.md`](docs/SECURITY-DEBT.md).
+2. **Search existing alerts:** The Dependabot + CodeQL panels under [Security](https://github.com/penpalabs/rampart/security) already track most known dependency / static-analysis issues with the accepted ones documented in [`docs/SECURITY-DEBT.md`](docs/SECURITY-DEBT.md).
 3. **For bugs:** Include `rampart-api` version (`/healthz` exposes it), Postgres version, browser + OS (for UI bugs), relevant log lines, and steps to reproduce. *(Tip: log lines from `rampart_scheduler` are usually the most informative.)*
 4. **For features:** Explain the use case in concrete terms.
    - ❌ *"Some other tool has X"* is not a use case.
    - ✅ *"I run a homelab and need to be told when my Plex server stops responding"* is a great use case.
-5. **For vulnerabilities:** Do **not** open a public issue. Use GitHub's [private vulnerability reporting](https://github.com/pen-pal/rampart/security/advisories/new) so we can ship a patch before it's on the issue tracker.
+5. **For vulnerabilities:** Do **not** open a public issue. Use GitHub's [private vulnerability reporting](https://github.com/penpalabs/rampart/security/advisories/new) so we can ship a patch before it's on the issue tracker.
 
 ---
 

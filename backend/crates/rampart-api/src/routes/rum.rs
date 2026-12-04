@@ -61,8 +61,11 @@ async fn ingest(
 ) -> StatusCode {
     // Phase 5-3: resolve the org from the (public, ?k) RUM key, origin-bound.
     let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+    if s.pool().is_err() {
+        return StatusCode::NOT_IMPLEMENTED; // Postgres-only ingest until #157
+    }
     let org = match crate::ingest_util::resolve_ingest_org_origin(
-        s.pool(),
+        s.store().as_ref(),
         &headers,
         q.k.as_deref(),
         origin,
@@ -116,8 +119,11 @@ async fn ingest_error(
 ) -> StatusCode {
     // Phase 5-3: resolve the org from the (public, ?k) RUM key, origin-bound.
     let origin = headers.get("origin").and_then(|v| v.to_str().ok());
+    if s.pool().is_err() {
+        return StatusCode::NOT_IMPLEMENTED; // Postgres-only ingest until #157
+    }
     let org = match crate::ingest_util::resolve_ingest_org_origin(
-        s.pool(),
+        s.store().as_ref(),
         &headers,
         q.k.as_deref(),
         origin,

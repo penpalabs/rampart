@@ -1,14 +1,24 @@
 site_name: Rampart
 site_description: >-
   Self-hosted uptime monitoring and observability — one Rust binary. Status
-  pages, error tracking, traces, logs, RUM, and tier alerting, no SaaS.
-site_url: https://pen-pal.github.io/rampart/
-repo_url: https://github.com/pen-pal/rampart
-repo_name: pen-pal/rampart
+  pages, error tracking, traces, logs, RUM, and tier alerting, no SaaS. An
+  open-source alternative to Uptime Kuma, Pingdom, Sentry and Datadog.
+site_url: https://penpalabs.github.io/rampart/
+repo_url: https://github.com/penpalabs/rampart
+repo_name: penpalabs/rampart
 edit_uri: edit/main/docs/
-copyright: AGPL-3.0 · self-hosted, single-tenant, zero telemetry
+copyright: AGPL-3.0 · self-hosted · zero telemetry
 
 docs_dir: docs
+
+# Hackathon submission notes (incl. the Vercel + AWS deploy guides) stay in
+# the repo but off the public site (and out of its search index / sitemap).
+exclude_docs: |
+  HACKATHON*.md
+  hackathon/
+  DEPLOY.md
+  deploy/aws-vercel.md
+  assets/screenshots/README.md
 
 # Several docs intentionally link to repo-root files (CHANGELOG, README,
 # .github/*, backend sources) for the GitHub view — those live outside
@@ -28,24 +38,32 @@ theme:
   favicon: assets/logo.svg
   icon:
     repo: fontawesome/brands/github
+  font:
+    text: Inter
+    code: JetBrains Mono
+  # Brand colours (slate + orange from the logo, teal from the app) live in
+  # docs/stylesheets/extra.css.
   palette:
     # Light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: Switch to dark mode
     # Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
   features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tabs
     - navigation.sections
     - navigation.top
     - navigation.tracking
@@ -78,20 +96,27 @@ markdown_extensions:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
+extra_css:
+  - stylesheets/extra.css
+
 plugins:
   - search
 
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/pen-pal/rampart
+      link: https://github.com/penpalabs/rampart
+    - icon: fontawesome/solid/mug-hot
+      link: https://buymemomo.com/pen-pal
+      name: Support Rampart
 
 nav:
   - Home: index.md
   - Getting started:
       - Install & setup: SETUP.md
-      - Kubernetes (Helm): KUBERNETES.md
       - First-run walkthrough: WALKTHROUGH.md
+      - Kubernetes (Helm): KUBERNETES.md
+      - Production scaffolding: deploy/README.md
       - Demo data: DEMO.md
   - Monitoring:
       - Remote probe agents: AGENTS.md
@@ -107,25 +132,31 @@ nav:
       - RUM: design/RUM.md
       - Profiling: design/PROFILING.md
       - Cross-tier correlation: CORRELATION.md
-  - Alerting & response:
+  - Alerting:
       - Metric rules: METRICS.md
       - Telemetry alert rules: design/ALERT-RULES.md
       - Detection rules (SIEM): design/DETECTION.md
       - SLOs & error budgets: SLOS.md
       - Escalation policies: ESCALATIONS.md
       - On-call rotations: ON-CALL.md
-  - Ingest & API:
-      - Inbound webhooks & ingest tokens: INGEST.md
+  - Integrations:
       - Notifications & templating: NOTIFICATIONS.md
+      - Inbound webhooks & ingest tokens: INGEST.md
       - Result webhooks: RESULT-WEBHOOKS.md
+      - SIEM / syslog export: design/SIEM.md
       - REST API & OpenAPI: API.md
   - Operations:
       - Architecture: ARCHITECTURE.md
+      - Organizations & RBAC: MULTITENANCY.md
       - Dependencies: DEPENDENCIES.md
-      - SIEM / syslog export: design/SIEM.md
-      - Security debt: SECURITY-DEBT.md
-      - Releasing: RELEASING.md
-      - Maintainers: MAINTAINERS.md
   - Project:
       - Roadmap & vision: ROADMAP.md
-      - Original design notes: DESIGN-ORIGINAL.md
+      - Releasing: RELEASING.md
+      - Maintainers: MAINTAINERS.md
+      - Security scanning: security-scanning.md
+      - Security debt: SECURITY-DEBT.md
+      - Design notes:
+          - Original design: DESIGN-ORIGINAL.md
+          - Multi-DB backing store: design/MULTI_DB.md
+          - Horizontal sharding: design/SHARDING.md
+          - SAML & SCIM: design/SAML_SCIM.md

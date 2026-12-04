@@ -1,13 +1,12 @@
 # Lint the Helm chart on every change, and publish it as an OCI artifact to
 # GitHub Container Registry on a release tag.
 #
-#   Install:  helm install rampart oci://ghcr.io/pen-pal/charts/rampart --version <chart-version>
+#   Install:  helm install rampart oci://ghcr.io/penpalabs/charts/rampart --version <release>
 #
-# Chart version is read from charts/rampart/Chart.yaml (independent of the app
-# version). Publishing fires on:
-#   - any v* tag (chart ships alongside an app release), and
-#   - any chart-v* tag (standalone chart bump), and
-#   - manual workflow_dispatch.
+# The chart version matches the app release (Release Please bumps
+# charts/rampart/Chart.yaml), so each release publishes a new, never-reused
+# chart tag. Publishing fires on an app release (workflow_call) or a manual
+# workflow_dispatch.
 name: helm
 
 on:
@@ -20,9 +19,12 @@ on:
     paths:
       - charts/**
       - .github/workflows/helm.yml
-    tags:
-      - "v*"
-      - "chart-v*"
+  workflow_call:
+    inputs:
+      tag:
+        description: "App release tag (e.g. v0.159.0)"
+        required: true
+        type: string
   workflow_dispatch:
 
 permissions:
@@ -32,8 +34,11 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: v3.16.3
       - name: helm lint
@@ -54,28 +59,54 @@ jobs:
             >/dev/null
 
   publish:
-    # Only on a tag push or manual dispatch — never on PRs.
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    # Only on an app release (workflow_call) or manual dispatch — never on PRs or pushes.
+    if: github.event_name == 'workflow_dispatch' || inputs.tag != ''
     needs: lint
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write   # push the OCI chart to ghcr.io
+      packages: write # push the OCI chart to ghcr.io
+      id-token: write # keyless cosign signature (Sigstore, GitHub OIDC identity)
     steps:
-      - uses: actions/checkout@v4
-      - uses: azure/setup-helm@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
         with:
           version: v3.16.3
       - name: Log in to GHCR
-        run: helm registry login ghcr.io -u ${{ github.actor }} --password-stdin <<<"${{ secrets.GITHUB_TOKEN }}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
       - name: Package
         id: pkg
         run: |
           helm package charts/rampart --destination dist
           echo "tgz=$(ls dist/*.tgz)" >> "$GITHUB_OUTPUT"
       - name: Push to GHCR (OCI)
+        id: push
+        env:
+          TGZ: ${{ steps.pkg.outputs.tgz }}
         run: |
-          helm push "${{ steps.pkg.outputs.tgz }}" oci://ghcr.io/${{ github.repository_owner }}/charts
+          out=$(helm push "$TGZ" "oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts" 2>&1)
+          echo "$out"
+          digest=$(sed -n 's/^Digest: //p' <<<"$out")
+          [ -n "$digest" ] || { echo "no digest in helm push output"; exit 1; }
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      # Keyless cosign signature of the chart, by digest, like the image.
+      # Verify: cosign verify ghcr.io/<owner>/charts/rampart:<version> \
+      #   --certificate-identity-regexp 'https://github.com/<owner>/<repo>/.github/workflows/.*' \
+      #   --certificate-oidc-issuer https://token.actions.githubusercontent.com
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Sign chart
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          cosign login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$GH_TOKEN"
+          cosign sign --yes "ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts/rampart@${DIGEST}"
       - name: Summary
         run: |
           ver=$(helm show chart charts/rampart | awk '/^version:/{print $2}')
@@ -83,6 +114,6 @@ jobs:
             echo "### Helm chart published 📦"
             echo ""
             echo '```'
-            echo "helm install rampart oci://ghcr.io/${{ github.repository_owner }}/charts/rampart --version ${ver}"
+            echo "helm install rampart oci://ghcr.io/${GITHUB_REPOSITORY_OWNER}/charts/rampart --version ${ver}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

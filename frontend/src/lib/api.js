@@ -135,7 +135,7 @@ export const api = {
       return request(`/v1/monitors/${id}/rollups${s ? '?' + s : ''}`);
     },
     /// Daily uptime percentage over a trailing range. `range` is one of
-    /// '30d' | '90d' | '1y'. Returns [{ day(date), uptime_pct, sample_count }],
+    /// '30d' | '90d' | '1y'. Returns [{ date, up_count, sample_count, uptime_pct }],
     /// oldest-first. Works past raw retention because it reads from rollups.
     uptimeHistory: (id, range) => request(`/v1/monitors/${id}/uptime-history?range=${encodeURIComponent(range || '30d')}`),
     /// Preview a bulk-edit WITHOUT mutating. Same body as `bulkEdit`; the

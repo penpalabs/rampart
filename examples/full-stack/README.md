@@ -98,7 +98,7 @@ paste its URL into Alertmanager — see [docs/INGEST.md](../../docs/INGEST.md).
 
 - Ingest auth is left open here (no telemetry token) so the load generator can
   post without credentials — fine for a local demo, not for production.
-- Uses the published image `ghcr.io/pen-pal/rampart:latest`. To exercise local
+- Uses the published image `ghcr.io/penpalabs/rampart:latest`. To exercise local
   changes instead, set `RAMPART_IMAGE=` and uncomment the `build:` lines on the
   `rampart` and `rampart-seed` services in `docker-compose.yml`.
 - This is a **demo**: the database is `tmpfs`, so everything resets on

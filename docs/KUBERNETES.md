@@ -5,8 +5,8 @@ GitHub Container Registry. Rampart is a **stateless** Deployment — bring your
 own Postgres.
 
 > Full chart reference (every value, more examples):
-> [`charts/rampart/README.md`](https://github.com/pen-pal/rampart/blob/main/charts/rampart/README.md)
-> · [`values.yaml`](https://github.com/pen-pal/rampart/blob/main/charts/rampart/values.yaml)
+> [`charts/rampart/README.md`](https://github.com/penpalabs/rampart/blob/main/charts/rampart/README.md)
+> · [`values.yaml`](https://github.com/penpalabs/rampart/blob/main/charts/rampart/values.yaml)
 
 ## Install
 
@@ -16,8 +16,7 @@ kubectl create secret generic rampart-db \
   --from-literal=DATABASE_URL='postgres://user:pass@pg-host:5432/rampart'
 
 # 2. Install from GHCR (OCI)
-helm install rampart oci://ghcr.io/pen-pal/charts/rampart \
-  --version 0.2.0 \
+helm install rampart oci://ghcr.io/penpalabs/charts/rampart \
   --set externalDatabase.existingSecret=rampart-db
 ```
 
@@ -89,6 +88,20 @@ networkPolicy:
 
 ## Publishing
 
-CI (`helm.yml`) lints the chart on every change and, on a `v*` / `chart-v*`
-tag, packages and pushes it to `oci://ghcr.io/pen-pal/charts/rampart`. The chart
-version comes from `charts/rampart/Chart.yaml`.
+CI (`helm.yml`) lints the chart on every change and, on each Rampart release,
+packages and pushes it to `oci://ghcr.io/penpalabs/charts/rampart`. The chart
+version matches the release (Release Please bumps `charts/rampart/Chart.yaml`).
+Both the chart and the image it deploys are signed with keyless cosign. To
+check them before installing (cosign v2.6+):
+
+```bash
+for ref in ghcr.io/penpalabs/charts/rampart:X.Y.Z ghcr.io/penpalabs/rampart:X.Y.Z; do
+  cosign verify "$ref" \
+    --certificate-identity-regexp 'https://github.com/penpalabs/rampart/.github/workflows/.*' \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com >/dev/null && echo "ok $ref"
+done
+```
+
+To enforce this in-cluster, admit only images signed by that identity with
+the Sigstore [policy-controller](https://docs.sigstore.dev/policy-controller/overview/)
+or a Kyverno `verifyImages` rule.

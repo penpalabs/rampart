@@ -2530,7 +2530,7 @@ function BurndownCard({ data, windowDays, onWindowChange }) {
 // Daily uptime% across 30d / 90d / 1y, coloured by threshold. Built as a bare
 // SVG (no charting dep) to match the dependency-graph / sparkline approach.
 // Each bar carries a <title> tooltip with the day, pct and sample count.
-function UptimeHistoryCard({ data, loading, range, onRangeChange }) {
+export function UptimeHistoryCard({ data, loading, range, onRangeChange }) {
   const rows = Array.isArray(data) ? data : [];
 
   // Colour a bar by uptime threshold: green ≥ 99.9, amber ≥ 99, red below.
@@ -2578,8 +2578,8 @@ function UptimeHistoryCard({ data, loading, range, onRangeChange }) {
     return isNaN(dt.getTime()) ? String(d)
       : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
   };
-  const firstLabel = n > 0 ? fmtDay(rows[0].day) : '';
-  const lastLabel  = n > 0 ? fmtDay(rows[n - 1].day) : '';
+  const firstLabel = n > 0 ? fmtDay(rows[0].date) : '';
+  const lastLabel  = n > 0 ? fmtDay(rows[n - 1].date) : '';
 
   return (
     <div className="card" style={{ padding: '20px 22px', marginBottom: 20 }}>
@@ -2625,11 +2625,11 @@ function UptimeHistoryCard({ data, loading, range, onRangeChange }) {
                   <title>
                     {hasData
                       ? t('monitor.uptime_history.tooltip', {
-                          day: fmtDay(r.day),
+                          day: fmtDay(r.date),
                           pct: Number(pct).toFixed(2),
                           samples: r.sample_count ?? 0,
                         })
-                      : t('monitor.uptime_history.tooltip_nodata', { day: fmtDay(r.day) })}
+                      : t('monitor.uptime_history.tooltip_nodata', { day: fmtDay(r.date) })}
                   </title>
                 </rect>
               );

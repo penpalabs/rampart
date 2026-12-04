@@ -9,7 +9,7 @@
 #   - The compose stack lives at /opt/rampart (clone or symlink)
 #   - Docker engine + the `docker compose` v2 plugin are installed
 #   - The Rampart container image is either built locally (compose up
-#     --build) or pulled from ghcr.io/pen-pal/rampart:<tag>
+#     --build) or pulled from ghcr.io/penpalabs/rampart:<tag>
 #
 # If you bind Rampart directly to the host without docker, replace the
 # ExecStart line with the path to the rampart-api binary and set the
@@ -17,7 +17,7 @@
 
 [Unit]
 Description=Rampart self-hosted uptime monitor
-Documentation=https://github.com/pen-pal/rampart
+Documentation=https://github.com/penpalabs/rampart
 Requires=docker.service
 After=docker.service network-online.target
 Wants=network-online.target

@@ -24,7 +24,7 @@ services:
     tmpfs: ["/var/lib/postgresql/data"]
 
   rampart:
-    image: ${RAMPART_IMAGE:-ghcr.io/pen-pal/rampart:latest}
+    image: ${RAMPART_IMAGE:-ghcr.io/penpalabs/rampart:latest}
     pull_policy: always
     # Self-heal a transient DB/DNS blip at startup (the container otherwise
     # exits 1 on "Temporary failure in name resolution" and stays dead).
@@ -40,7 +40,7 @@ services:
 
   # seed an admin (so the setup + login work without manual signup)
   rampart-seed:
-    image: ${RAMPART_IMAGE:-ghcr.io/pen-pal/rampart:latest}
+    image: ${RAMPART_IMAGE:-ghcr.io/penpalabs/rampart:latest}
     pull_policy: always
     command: ["seed-demo"]
     environment:
@@ -78,7 +78,7 @@ services:
 
   demo-frontend:
     build: { context: ./frontend }
-    ports: ["8088:80"]
+    ports: ["8088:8080"]
     depends_on:
       demo-backend: { condition: service_started }
 

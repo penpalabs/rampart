@@ -1,6 +1,6 @@
 # Rampart Helm Chart
 
-A Helm chart for deploying [Rampart](https://github.com/pen-pal/rampart) — the
+A Helm chart for deploying [Rampart](https://github.com/penpalabs/rampart) — the
 Rust-based status-page / incident service — onto Kubernetes.
 
 ## TL;DR
@@ -85,7 +85,7 @@ or Supabase.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
-| `image.repository` | string | `ghcr.io/pen-pal/rampart` | Container image repo |
+| `image.repository` | string | `ghcr.io/penpalabs/rampart` | Container image repo |
 | `image.tag` | string | `""` (falls back to `appVersion`) | Container image tag |
 | `image.pullPolicy` | string | `IfNotPresent` | Image pull policy |
 | `imagePullSecrets` | list | `[]` | Image pull secrets |

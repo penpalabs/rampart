@@ -142,16 +142,10 @@ bash verify.sh        # needs jq + curl; asserts every tier is non-empty
 
 ## Known caveats
 
-- **`RAMPART_SECRET_KEY` is unset by default.** On the published image
-  (v0.137.x) the live monitor-flip notification fan-out reads the channel config
-  *without decrypting it* (`rampart-db` `routing::resolve_channels_for_monitor`
-  maps `config` raw), so with a key set the flip-path deliveries fail
-  `missing field url` — while `/test`, digest and scheduled paths decrypt fine.
-  To keep the demo's headline *real deliveries* working out of the box, the key
-  is left unset (channel secrets stored plaintext). Set
-  `RAMPART_SECRET_KEY=$(openssl rand -hex 32)` in `.env` to demo
-  encryption-at-rest (flip-path deliveries then degrade until that upstream bug
-  is fixed).
+- **`RAMPART_SECRET_KEY` is unset by default**, so the stack starts with zero
+  config. Channel credentials are then stored in plaintext and the UI shows a
+  banner saying so. Set `RAMPART_SECRET_KEY=$(openssl rand -hex 32)` in `.env`
+  to encrypt them at rest; notification deliveries behave the same either way.
 - **Two newest channel kinds** (`sms46elks`, `whatsapp360`) only exist in the DB
   `channel_kind` enum on recent images; on an older published image their create
   is a harmless 500 (best-effort), so you'll see ~125 of the ~128 kinds.
@@ -169,6 +163,12 @@ bash verify.sh        # needs jq + curl; asserts every tier is non-empty
 docker compose build rampart
 docker compose up
 ```
+
+## Hosting a public read-only demo
+
+See [demo/README.md](demo/README.md): a compose overlay that puts the stack behind
+Caddy (automatic HTTPS, writes refused), adds a readonly visitor login and a
+nightly reset, with free-hosting steps.
 
 ## Layout
 
@@ -192,5 +192,6 @@ everything/
 ├── targets/                   # flaky HTTP + TLS (warn/expired cert) targets
 ├── agent/                     # remote agent, built from source
 ├── dex/                       # OIDC provider (oidc profile)
+├── demo/                      # public read-only demo overlay (Caddy, readonly login, nightly reset)
 └── fixtures/                  # captured pprof + OTLP-profiles protobufs (+ generator)
 ```

@@ -43,7 +43,7 @@ services:
     tmpfs: ["/var/lib/postgresql/data"]
 
   rampart:
-    image: ${RAMPART_IMAGE:-ghcr.io/pen-pal/rampart:latest}
+    image: ${RAMPART_IMAGE:-ghcr.io/penpalabs/rampart:latest}
     pull_policy: always
     # build: { context: ../.., dockerfile: Dockerfile }   # uncomment to build from repo
     restart: unless-stopped
@@ -52,15 +52,11 @@ services:
       DATABASE_URL: postgres://rampart:rampart@rampart-db:5432/rampart
       BIND_ADDR: 0.0.0.0:3000
       RUST_LOG: rampart=info,info
-      # Secrets-at-rest (AES-256-GCM for the 128 channels' credentials). LEFT
-      # UNSET BY DEFAULT so the demo's REAL channel deliveries work end-to-end:
-      # on the published image (v0.137.x) the live monitor-flip fan-out reads the
-      # channel config without decrypting it (rampart-db routing::
-      # resolve_channels_for_monitor maps `config` raw), so with a key set the
-      # flip-path deliveries fail "missing field url" while /test + digest +
-      # scheduled paths still decrypt fine. Set RAMPART_SECRET_KEY=$(openssl rand
-      # -hex 32) in .env to demo encryption-at-rest (flip-path deliveries then
-      # degrade until that upstream bug is fixed). See README "Known caveats".
+      # Secrets-at-rest (AES-256-GCM for channel credentials). Optional here so
+      # the stack starts with zero config; without it the UI shows a "stored
+      # unencrypted" banner. Set RAMPART_SECRET_KEY=$(openssl rand -hex 32) in
+      # .env to enable it; deliveries work the same either way. Required by
+      # the public demo overlay (demo/compose.demo.yaml).
       RAMPART_SECRET_KEY: ${RAMPART_SECRET_KEY:-}
       # DB-layer multi-tenant isolation: Postgres RLS (ENABLE, owner-exempt). The
       # rampart login role owns the tables, so the system loops + provisioning run
@@ -142,7 +138,7 @@ services:
 
   demo-frontend:
     build: { context: ./demo-app/frontend }
-    ports: ["8088:80"]
+    ports: ["8088:8080"]
     depends_on:
       demo-backend: { condition: service_started }
 

@@ -62,7 +62,7 @@ docker compose --profile oidc  up      # + Dex SSO
 
 One Rampart container (API + ingest + scheduler + notifier) + Postgres, a
 one-shot `provision` that creates **all config** (monitors of all 42 kinds, all
-~128 notification channels, escalation/on-call/SLO, maintenance, silence, status
+~129 notification channels, escalation/on-call/SLO, maintenance, silence, status
 pages + incidents + ingest tokens, a 2nd org, api-keys, proxy, remote agent,
 scheduled report, deploy markers, presets, templates, rules, CSV round-trip,
 bulk ops) and captures runtime secrets to a shared volume. The **real** services

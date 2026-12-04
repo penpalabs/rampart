@@ -1,6 +1,6 @@
 # Rampart Helm chart
 
-Deploy [Rampart](https://github.com/pen-pal/rampart) — self-hosted uptime
+Deploy [Rampart](https://github.com/penpalabs/rampart) — self-hosted uptime
 monitoring + observability — to Kubernetes. One stateless Deployment backed by
 your Postgres.
 
@@ -12,13 +12,13 @@ kubectl create secret generic rampart-db \
   --from-literal=DATABASE_URL='postgres://user:pass@pg-host:5432/rampart'
 
 # 2. Install from the OCI registry
-helm install rampart oci://ghcr.io/pen-pal/charts/rampart \
-  --version 0.2.0 \
+helm install rampart oci://ghcr.io/penpalabs/charts/rampart \
   --set externalDatabase.existingSecret=rampart-db
 ```
 
-The chart targets Rampart **v0.8.0** (`appVersion`). Browse versions on the
-[GHCR package page](https://github.com/pen-pal/rampart/pkgs/container/charts%2Frampart).
+Chart versions match Rampart releases; add `--version <release>` to pin one.
+Browse versions on the
+[GHCR package page](https://github.com/penpalabs/rampart/pkgs/container/charts%2Frampart).
 
 ## Database
 
@@ -146,7 +146,7 @@ common:
 
 | Key | Description | Default |
 | :--- | :--- | :--- |
-| `image.repository` / `image.tag` | Image (tag defaults to `appVersion`) | `ghcr.io/pen-pal/rampart` |
+| `image.repository` / `image.tag` | Image (tag defaults to `appVersion`) | `ghcr.io/penpalabs/rampart` |
 | `replicaCount` | Replicas (ignored when `autoscaling.enabled`) | `1` |
 | `externalDatabase.existingSecret` | Secret holding `DATABASE_URL` | `""` |
 | `config.bindAddr` | `BIND_ADDR` | `0.0.0.0:3000` |

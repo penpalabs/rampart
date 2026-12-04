@@ -1790,6 +1790,9 @@ async fn fire_result_webhooks(
                     (false, Some(format!("non-2xx: {status}")))
                 }
                 Err(e) => {
+                    // The webhook URL may carry a token; keep it out of logs and
+                    // the delivery log.
+                    let e = e.without_url();
                     warn!(monitor = %mid, error = %e, "result webhook POST failed");
                     (false, Some(e.to_string()))
                 }
@@ -2004,7 +2007,7 @@ fn alert_monitor(name: String, monitor_id: Option<rampart_core::MonitorId>) -> M
     // monitor-silence-scoped anyway (they match only a global silence).
     let now = time::OffsetDateTime::now_utc();
     Monitor {
-        id: monitor_id.unwrap_or_else(rampart_core::MonitorId::new),
+        id: monitor_id.unwrap_or_default(),
         name,
         kind: MonitorKind::Http,
         url: None,
