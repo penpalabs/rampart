@@ -38,7 +38,7 @@ docker compose up             # default profile is enough; --profile heavy is op
    connections graph. This is the AWS-DB proof shot. (Recording the feature tour
    locally against the rich `everything` data and cutting to the live Aurora
    console for the DB proof is the standard, honest split — see
-   [`../deploy/aws-vercel.md` §5](../deploy/aws-vercel.md).)
+   [`../deploy/aws-vercel.md` §5](../../deploy/aws-vercel.md).)
 6. Record 1080p+, mouse slow and deliberate, no dead air. Narration below is
    ≈ 360 words, paced for ~2:50.
 

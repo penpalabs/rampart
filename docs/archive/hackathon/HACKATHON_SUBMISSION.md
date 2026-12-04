@@ -7,7 +7,7 @@
 >
 > Every claim below maps to shipped code at **v0.156.0**. The deploy mechanics,
 > the demo shot list, and the pre-submit checklist live in
-> [`docs/HACKATHON.md`](HACKATHON.md) and [`deploy/aws-vercel.md`](deploy/aws-vercel.md);
+> [`docs/HACKATHON.md`](HACKATHON.md) and [`deploy/aws-vercel.md`](../../deploy/aws-vercel.md);
 > this file is the **Devpost copy** itself.
 
 ---
@@ -115,7 +115,7 @@ The **operator console** is a React/Vite SPA (today baked into the binary via
 project with a `vercel.json` same-origin rewrite that proxies `/v1` to the
 AWS-hosted API (so the session cookie flows with **zero CORS**), fronted by a
 **v0-scaffolded Next.js** landing/login shell. (The Vercel/v0 layer is the
-deploy-time front end per [`deploy/aws-vercel.md`](deploy/aws-vercel.md), not yet
+deploy-time front end per [`deploy/aws-vercel.md`](../../deploy/aws-vercel.md), not yet
 in the repo.) The backend container
 (`ghcr.io/pen-pal/rampart`) runs on AWS (App Runner / ECS Fargate / EC2) in the
 same VPC as Aurora.
@@ -298,4 +298,4 @@ flowchart TB
   redacted `DATABASE_URL`
 
 > Deploy steps, the demo shot list, and the full pre-submit checklist:
-> [`docs/HACKATHON.md`](HACKATHON.md) and [`deploy/aws-vercel.md`](deploy/aws-vercel.md).
+> [`docs/HACKATHON.md`](HACKATHON.md) and [`deploy/aws-vercel.md`](../../deploy/aws-vercel.md).

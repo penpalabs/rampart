@@ -18,7 +18,7 @@
 
 services:
   rampart:
-    image: ghcr.io/penpalabs/rampart:latest # pin a tag in prod, e.g. :0.156.79
+    image: ghcr.io/penpalabs/rampart:latest # pin a release tag in prod, e.g. :X.Y.Z (no leading v)
     restart: unless-stopped
     environment:
       DATABASE_URL:                ${DATABASE_URL:?set DATABASE_URL in deploy/aws.env}
