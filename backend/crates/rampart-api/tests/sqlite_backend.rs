@@ -68,8 +68,8 @@ async fn sqlite_backend_serves_dashboard_and_501s_postgres_only_routes() {
         assert_eq!(status, StatusCode::OK, "{path}");
     }
 
-    // Still Postgres-only: a clean 501, not a panic.
-    let (status, _, _) = request(&app, Method::POST, "/otlp/v1/logs", Some(json!({})), None).await;
+    // Still Postgres-only (RUM parity is #157): a clean 501, not a panic.
+    let (status, _, _) = request(&app, Method::POST, "/rum/v1/events", Some(json!({})), None).await;
     assert_eq!(status, StatusCode::NOT_IMPLEMENTED);
 
     let _ = std::fs::remove_file(db);
