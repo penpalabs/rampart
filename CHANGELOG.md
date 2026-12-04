@@ -17,6 +17,26 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.159.0](https://github.com/penpalabs/rampart/compare/v0.158.4...v0.159.0) (2026-12-04)
+
+
+### ✨ Features
+
+* **api:** OTLP trace and log ingest on SQLite and MySQL ([#168](https://github.com/penpalabs/rampart/issues/168)) ([ea69ab5](https://github.com/penpalabs/rampart/commit/ea69ab5d4faa12d27093b540e09cb1197c1c5a6a))
+* **db:** ingest keys on the SQLite backend ([#165](https://github.com/penpalabs/rampart/issues/165)) ([f1458b2](https://github.com/penpalabs/rampart/commit/f1458b2bcdbf248947b3b44456f8306ab2958a17)), closes [#154](https://github.com/penpalabs/rampart/issues/154)
+
+
+### 📦 Dependencies
+
+* **cargo:** bump the cargo-routine group across 1 directory with 8 updates ([#149](https://github.com/penpalabs/rampart/issues/149)) ([1d09bb8](https://github.com/penpalabs/rampart/commit/1d09bb81c7f4d7bfb283e7dfd7a06f161702ea90))
+* **docker:** bump rust from 1.96-slim-bookworm to 1.99-slim-bookworm in the docker-all group across 1 directory ([#103](https://github.com/penpalabs/rampart/issues/103)) ([6602270](https://github.com/penpalabs/rampart/commit/660227006cb929387562e4bdaa7c3144530002ae))
+* **npm:** bump the npm-routine group across 1 directory with 10 updates ([#148](https://github.com/penpalabs/rampart/issues/148)) ([2d08c4e](https://github.com/penpalabs/rampart/commit/2d08c4e03e873c5d38e60774ae322e6d12167f6d))
+
+
+### 📝 Documentation
+
+* **multi-db:** refresh MULTI_DB.md with the current backend status ([#164](https://github.com/penpalabs/rampart/issues/164)) ([8c2f2ae](https://github.com/penpalabs/rampart/commit/8c2f2ae32b4a70113abf7060b971dee427f6f4a7)), closes [#153](https://github.com/penpalabs/rampart/issues/153)
+
 ## [0.158.4](https://github.com/penpalabs/rampart/compare/v0.158.3...v0.158.4) (2026-11-28)
 
 
