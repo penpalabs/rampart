@@ -11,7 +11,9 @@
 //! for plaintext or `amqps://…` for TLS. lapin parses the URL scheme via
 //! `amq-protocol-uri`'s `AMQPScheme::{AMQP, AMQPS}` and decides at
 //! connect-time whether to wrap the socket in TLS — no per-probe
-//! connector wiring is needed. The workspace pins lapin to the
+//! connector wiring is needed. The workspace enables lapin's `tokio`
+//! runtime (with `default-features = false` there is none, and every
+//! connect fails before reaching the network) plus the
 //! `rustls--ring` + `rustls-webpki-roots-certs` feature pair, so the
 //! `amqps://` path links rustls against the ring `CryptoProvider`
 //! `rampart_api::main` installs at startup and verifies against the
@@ -83,7 +85,7 @@ impl Probe for AmqpProbe {
         // selection. Explicitly close so the broker sees the goodbye
         // frame instead of a half-open socket — matters for brokers
         // that page on un-graceful disconnects.
-        match timeout(to, conn.close(200, "Bye")).await {
+        match timeout(to, conn.close(200, "Bye".into())).await {
             Ok(Ok(())) => Heartbeat {
                 monitor_id: monitor.id,
                 ts,
@@ -144,5 +146,28 @@ mod tests {
         assert!(matches!(uri.scheme, AMQPScheme::AMQP));
         assert_eq!(uri.authority.host, "localhost");
         assert_eq!(uri.authority.port, 5672);
+    }
+
+    /// lapin needs an async runtime compiled in. With `default-features =
+    /// false` and no `tokio` feature, every connect failed with "an executor
+    /// must be provided..." before touching the network, so every AMQP
+    /// monitor reported down. A connect to a closed port must fail with a
+    /// network error instead.
+    #[tokio::test]
+    async fn connect_reaches_the_network() {
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .unwrap()
+            .local_addr()
+            .unwrap()
+            .port();
+        let url = format!("amqp://guest:guest@127.0.0.1:{port}/%2f");
+        let err = lapin::Connection::connect(&url, lapin::ConnectionProperties::default())
+            .await
+            .expect_err("nothing listens on the port")
+            .to_string();
+        assert!(
+            !err.contains("executor") && !err.contains("runtime"),
+            "connect failed before the network: {err}"
+        );
     }
 }

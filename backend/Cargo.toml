@@ -196,6 +196,9 @@ ldap3            = { version = "0.12", default-features = false, features = ["tl
 # feature pulls `rustls-native-certs` + `rustls--aws_lc_rs`, neither of
 # which fits the workspace's pure-Rust / ring crypto stance — see
 # docs/DEPENDENCIES.md). Instead we hand-pick:
+#   * `tokio`                    — the async runtime. `default-features
+#                                  off` also drops lapin's default runtime,
+#                                  and without one every connect fails.
 #   * `rustls--ring`             — ring-backed crypto provider, matches
 #                                  the workspace-shared CryptoProvider
 #                                  installed in `rampart_api::main`.
@@ -203,9 +206,9 @@ ldap3            = { version = "0.12", default-features = false, features = ["tl
 #                                  the rest of the workspace's TLS path.
 # Together these enable `amqps://` for the AMQP probe without dragging
 # `aws-lc-rs` / `cmake` / `openssl` into the build graph.
-lapin            = { version = "3", default-features = false, features = ["rustls--ring", "rustls-webpki-roots-certs"] }
+lapin            = { version = "4", default-features = false, features = ["tokio", "rustls--ring", "rustls-webpki-roots-certs"] }
 # SNMP v1/v2c client. Pure-Rust, tokio-async, no C deps.
-csnmp            = "0.4"
+csnmp            = "0.6"
 # Cassandra / ScyllaDB driver. Pure-Rust, tokio-async. default-features
 # off because the default feature set drags in `openssl` for TLS; the
 # probe handles plaintext CQL only.
