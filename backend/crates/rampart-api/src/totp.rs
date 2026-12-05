@@ -6,7 +6,7 @@
 //! otpauth URI doesn't specify otherwise.
 
 use base32::Alphabet;
-use totp_rs::{Algorithm, TOTP};
+use totp_rs::{Algorithm, Builder, Totp};
 
 const ISSUER: &str = "Rampart";
 
@@ -21,8 +21,9 @@ pub fn generate_secret() -> String {
 /// authenticator app. Embedding the issuer means apps show "Rampart:
 /// alice@example.com" instead of just the email.
 pub fn provisioning_uri(secret_b32: &str, account: &str) -> Result<String, String> {
-    let totp = build_totp(secret_b32, account)?;
-    Ok(totp.get_url())
+    build_totp(secret_b32, account)?
+        .to_url()
+        .map_err(|e| format!("otpauth url: {e}"))
 }
 
 /// Verify a 6-digit code against the secret. Accepts the current step
@@ -32,22 +33,22 @@ pub fn verify(secret_b32: &str, code: &str) -> bool {
     let Ok(totp) = build_totp(secret_b32, "_") else {
         return false;
     };
-    matches!(totp.check_current(code), Ok(true))
+    totp.check_current(code).is_some()
 }
 
-fn build_totp(secret_b32: &str, account: &str) -> Result<TOTP, String> {
+fn build_totp(secret_b32: &str, account: &str) -> Result<Totp, String> {
     let raw = base32::decode(Alphabet::Rfc4648 { padding: false }, secret_b32)
         .ok_or_else(|| "invalid base32 secret".to_string())?;
-    TOTP::new(
-        Algorithm::SHA1,
-        6,
-        1, // window: 1 step either side of current
-        30,
-        raw,
-        Some(ISSUER.to_string()),
-        account.to_string(),
-    )
-    .map_err(|e| format!("totp construct: {e}"))
+    Builder::new()
+        .with_algorithm(Algorithm::SHA1)
+        .with_digits(6)
+        .with_skew(1) // window: 1 step either side of current
+        .with_step_duration(30)
+        .with_secret(raw)
+        .with_issuer(Some(ISSUER))
+        .with_account_name(account)
+        .build()
+        .map_err(|e| format!("totp construct: {e}"))
 }
 
 #[cfg(test)]
@@ -95,7 +96,7 @@ mod tests {
             (2_000_000_000, "279037"),
             (20_000_000_000, "353130"),
         ] {
-            assert_eq!(totp.generate(t), code, "t={t}");
+            assert_eq!(totp.generate(t).to_string(), code, "t={t}");
         }
     }
 }
