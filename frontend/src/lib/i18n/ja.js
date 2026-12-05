@@ -48,7 +48,6 @@ const ja = {
   // ── dashboard: table column headers ──────────────────────────────
   'dashboard.table.monitor':         'モニター',
   'dashboard.table.type':            '種類',
-  'dashboard.table.p50':             'p50',
   'dashboard.table.last_checks':     '直近60回のチェック',
   'dashboard.table.uptime':          '稼働率',
 
@@ -219,7 +218,6 @@ const ja = {
   'reports.delete_confirm':          'この定期レポートを削除しますか？宛先はダイジェストを受け取れなくなります。',
   'reports.field.name_placeholder':  '週次稼働率ダイジェスト',
   'reports.field.recipients_hint':   '1行につき1つのメールアドレス。',
-  'reports.field.recipients_placeholder': 'ops@example.com\non-call@example.com',
   'reports.recipients_count':        '{n} 件の宛先',
   'reports.never_sent':              '未送信',
   'reports.loading':                 '定期レポートを読み込み中…',
@@ -395,7 +393,6 @@ const ja = {
   'monitor.notif_test.error':        'テストに失敗しました: {error}',
   'monitor.action.clone_title':      '同じ設定で複製します（履歴は含みません）',
   'monitor.action.clone_into_title': 'フォルダーに複製…',
-  'monitor.action.csv':              'CSV',
   'monitor.action.csv_title':        '直近30日のハートビートを CSV でダウンロード',
 
   // ── monitor detail: maintenance-now quick action ─────────────────
@@ -447,7 +444,6 @@ const ja = {
   'monitor.card.heartbeats':         'ハートビート',
   'monitor.card.reliability':        '信頼性',
   'monitor.card.tls_cert':           'TLS 証明書',
-  'monitor.card.slo':                'SLO',
   'monitor.card.error_budget':       'エラーバジェット',
   'monitor.filter.all':              'すべて',
   'monitor.filter.failures':         '失敗',
@@ -464,15 +460,12 @@ const ja = {
   'monitor.all_loaded':              '全履歴を読み込み済み',
 
   // ── monitor detail: reliability / SLO / budget ───────────────────
-  'monitor.reliability.mtbf':        'MTBF',
-  'monitor.reliability.mttr':        'MTTR',
   'monitor.reliability.between_failures': '故障の間隔',
   'monitor.reliability.to_recover':  '復旧まで',
   'monitor.reliability.downtime_events': 'ダウンタイム回数',
   'monitor.reliability.transitions': '稼働→停止の遷移',
   'monitor.slo.target':              '目標',
   'monitor.slo.current':             '現在',
-  'monitor.slo.ok':                  'OK',
   'monitor.slo.at_risk':             '要注意',
   'monitor.slo.breached':            '違反',
   'monitor.slo.no_data':             'データなし',
@@ -493,7 +486,6 @@ const ja = {
   'monitor.edit.realert':            '再通知（秒）',
   'monitor.edit.slo_target':         'SLO 目標（%）',
   'monitor.edit.slo_window':         'SLO 期間（日）',
-  'monitor.edit.url':                'URL',
   'monitor.edit.hostname':           'ホスト名',
   'monitor.edit.port':               'ポート',
   'monitor.edit.method':             'メソッド',
@@ -507,7 +499,6 @@ const ja = {
   // ── monitor detail: config panel ─────────────────────────────────
   'monitor.config.target':           'ターゲット',
   'monitor.config.schedule':         'スケジュール',
-  'monitor.config.http':             'HTTP',
   'monitor.config.kind_specific':    '種類別の設定',
   'monitor.config.identity':         '識別情報',
 
@@ -580,7 +571,6 @@ const ja = {
   'statuspage.logo_preview_alt':     'ロゴのプレビュー',
   'statuspage.custom_css':           'カスタム CSS（任意）',
   'statuspage.custom_css_hint':      'このステータスページにのみ適用され、既定スタイルの後に挿入されるため、あなたのルールが優先されます。64 KB まで。',
-  'statuspage.custom_css_placeholder': '.public { --accent: #6d28d9; }',
   'statuspage.private':              'プライベート（パスワード）',
   'statuspage.private_set':          'パスワードを設定するとこのページは非公開になります。閲覧にはパスワードの入力が必要です。',
   'statuspage.private_change':       'このページは非公開です。変更するには新しいパスワードを入力するか、「公開にする」で保護を解除してください。',
@@ -711,7 +701,6 @@ const ja = {
   // ── new monitor wizard: fields ───────────────────────────────────
   'wizard.field.display_name':       '表示名',
   'wizard.field.display_name_hint':  'UI 全体で表示される短いラベルです。',
-  'wizard.field.url':                'URL',
   'wizard.field.http_method':        'HTTP メソッド',
   'wizard.field.accepted_statuses':  '許可するステータスコード',
   'wizard.field.expected_http_version':      '想定 HTTP バージョン',
@@ -725,7 +714,6 @@ const ja = {
   'wizard.preset.none':              '保存されたプリセットはまだありません',
   'wizard.preset.save':              'プリセットとして保存',
   'wizard.preset.kind_headers':      'ヘッダー',
-  'wizard.preset.kind_tls':          'TLS',
   'wizard.preset.name_prompt':       'このプリセットに名前を付ける',
   'wizard.preset.empty':             'プリセットを保存する前に、ヘッダーを少なくとも1つ追加してください。',
   'wizard.preset.save_failed':       'プリセットを保存できませんでした。',
@@ -1102,7 +1090,6 @@ const ja = {
   'statuspage.public.maint.starts_in':   '開始まで',
   'statuspage.public.maint.ends_in':     '終了まで',
   'statuspage.public.maint.win.today':   '本日 {start}–{end} UTC',
-  'statuspage.public.maint.win.range':   '{start}–{end} UTC',
   'statuspage.public.maint.win.from':    '{start} UTC から',
   'statuspage.public.maint.starts.now':       'まもなく',
   'statuspage.public.maint.starts.minutes':   '{n} 分',
@@ -1168,11 +1155,7 @@ const ja = {
 
   // subscribe widget
   'statuspage.public.subscribe.email_tab':   'メール',
-  'statuspage.public.subscribe.rss_tab':     'RSS',
-  'statuspage.public.subscribe.atom_tab':    'Atom',
-  'statuspage.public.subscribe.webhook_tab': 'Webhook',
   'statuspage.public.subscribe.email_blurb': 'インシデントが投稿されたとき、各更新時、および解決時にメールで通知を受け取ります。',
-  'statuspage.public.subscribe.email_placeholder': 'you@example.com',
   'statuspage.public.subscribe.subscribe':   '購読する',
   'statuspage.public.subscribe.subscribing': '購読中…',
   'statuspage.public.subscribe.success':     '購読しました。投稿された各インシデントについてメールでお知らせします。',
@@ -1222,7 +1205,6 @@ const ja = {
   'statuspage.public.duration.dh':           '{d}日{h}時間',
 
   // footer
-  'statuspage.public.footer.powered_by':   'Powered by',
   'statuspage.public.footer.last_updated': '最終更新 {when}',
 
   // ── locale picker ────────────────────────────────────────────────
@@ -1238,7 +1220,6 @@ const ja = {
   'import.file_label':               '.csv ファイルを選択',
   'import.or':                       'または',
   'import.paste_label':              'CSV を貼り付け',
-  'import.paste_placeholder':        'name,kind,url,hostname,port,interval_seconds,timeout_seconds\nweb,http,https://example.com,,,60,16',
   'import.import':                   'インポート',
   'import.importing':                'インポート中…',
   'import.err_empty':                'CSV を入力してください。ファイルを選択するか上に行を貼り付けてください。',
