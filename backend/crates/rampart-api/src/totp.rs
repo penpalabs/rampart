@@ -78,4 +78,26 @@ mod tests {
         assert!(!verify(&s, "000000"));
         assert!(!verify(&s, "not-a-number"));
     }
+
+    /// RFC 6238 Appendix B, SHA-1 (secret = ASCII "12345678901234567890"),
+    /// truncated to the 6 digits Rampart uses. Enrolled 2FA secrets are
+    /// stored, so a totp-rs upgrade must keep producing these codes.
+    #[test]
+    fn rfc6238_sha1_vectors() {
+        let secret = base32::encode(
+            Alphabet::Rfc4648 { padding: false },
+            b"12345678901234567890",
+        );
+        let totp = build_totp(&secret, "_").unwrap();
+        for (t, code) in [
+            (59, "287082"),
+            (1_111_111_109, "081804"),
+            (1_111_111_111, "050471"),
+            (1_234_567_890, "005924"),
+            (2_000_000_000, "279037"),
+            (20_000_000_000, "353130"),
+        ] {
+            assert_eq!(totp.generate(t), code, "t={t}");
+        }
+    }
 }

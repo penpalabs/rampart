@@ -185,3 +185,16 @@ pub(crate) fn sha256_hex(s: &str) -> String {
     h.update(s.as_bytes());
     hex::encode(h.finalize())
 }
+
+#[cfg(test)]
+mod hash_compat {
+    /// Token hashes are stored (and matched by a pgcrypto backfill), so a
+    /// sha2 upgrade must keep the exact output. FIPS 180-2 SHA-256("abc").
+    #[test]
+    fn sha256_hex_matches_standard_vector() {
+        assert_eq!(
+            super::sha256_hex("abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+}
