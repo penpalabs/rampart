@@ -211,10 +211,10 @@ pub async fn touch_seen(pool: &DbPool, id: AgentId, version: Option<&str>) -> Db
 }
 
 fn generate_token() -> String {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
     let body: String = (0..TOKEN_BODY_LEN)
-        .map(|_| ALPHA[rng.gen_range(0..ALPHA.len())] as char)
+        .map(|_| ALPHA[rng.random_range(0..ALPHA.len())] as char)
         .collect();
     format!("{TOKEN_PREFIX}{body}")
 }
