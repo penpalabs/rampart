@@ -6,7 +6,6 @@
 //! path — projections expose only a derived `private` boolean.
 
 use crate::{heartbeats, DbError, DbPool, DbResult};
-use argon2::password_hash::{rand_core::OsRng, SaltString};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use rampart_core::ids::OrgId;
 use rampart_core::status_page::{
@@ -23,9 +22,8 @@ use uuid::Uuid;
 /// Mirrors the user-auth hashing in `rampart-api::auth`; kept here so the
 /// db layer owns the plaintext→hash transition the API hands it.
 fn hash_page_password(plaintext: &str) -> DbResult<String> {
-    let salt = SaltString::generate(&mut OsRng);
-    Argon2::default()
-        .hash_password(plaintext.as_bytes(), &salt)
+    // password-hash 0.6 draws the 16-byte salt from the OS RNG itself.
+    PasswordHasher::<PasswordHash>::hash_password(&Argon2::default(), plaintext.as_bytes())
         .map(|h| h.to_string())
         .map_err(|e| DbError::Conflict(format!("could not hash password: {e}")))
 }
@@ -600,9 +598,11 @@ pub async fn verify_page_password(pool: &DbPool, slug: &str, candidate: &str) ->
     let Some(hash) = row.and_then(|r| r.password_hash) else {
         return Ok(false);
     };
-    Ok(PasswordHash::new(&hash)
-        .and_then(|h| Argon2::default().verify_password(candidate.as_bytes(), &h))
-        .is_ok())
+    Ok(PasswordHash::new(&hash).is_ok_and(|h| {
+        Argon2::default()
+            .verify_password(candidate.as_bytes(), &h)
+            .is_ok()
+    }))
 }
 
 // ── Component sections (sub-section grouping) ──────────────────────────

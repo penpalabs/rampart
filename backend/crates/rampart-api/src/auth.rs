@@ -10,7 +10,6 @@
 
 use crate::error::ApiError;
 use crate::state::AppState;
-use argon2::password_hash::{rand_core::OsRng, SaltString};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use axum::extract::{FromRequestParts, Request, State};
 use axum::http::request::Parts;
@@ -58,9 +57,8 @@ pub struct OrgContext {
 
 /// Hash a plaintext password with Argon2id and per-password random salt.
 pub fn hash_password(plaintext: &str) -> Result<String, ApiError> {
-    let salt = SaltString::generate(&mut OsRng);
-    Argon2::default()
-        .hash_password(plaintext.as_bytes(), &salt)
+    // password-hash 0.6 draws the 16-byte salt from the OS RNG itself.
+    PasswordHasher::<PasswordHash>::hash_password(&Argon2::default(), plaintext.as_bytes())
         .map(|h| h.to_string())
         .map_err(|e| ApiError::BadRequest(format!("could not hash password: {e}")))
 }
@@ -117,9 +115,11 @@ pub fn validate_password(pw: &str, email: &str) -> Result<(), ApiError> {
 /// Verify a plaintext password against a previously-hashed string. Never
 /// short-circuits on length so we don't leak timing info.
 pub fn verify_password(plaintext: &str, hashed: &str) -> bool {
-    PasswordHash::new(hashed)
-        .and_then(|h| Argon2::default().verify_password(plaintext.as_bytes(), &h))
-        .is_ok()
+    PasswordHash::new(hashed).is_ok_and(|h| {
+        Argon2::default()
+            .verify_password(plaintext.as_bytes(), &h)
+            .is_ok()
+    })
 }
 
 /// Build the Set-Cookie for a freshly-created session. `Secure` is set
