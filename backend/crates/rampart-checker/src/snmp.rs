@@ -23,7 +23,7 @@
 
 use crate::{ms_i32, Probe};
 use async_trait::async_trait;
-use csnmp::{ObjectIdentifier, Snmp2cClient};
+use csnmp::{ObjectIdentifier, ObjectValue, Snmp2cClient};
 use rampart_core::{Heartbeat, Monitor, MonitorStatus};
 use std::net::{SocketAddr, ToSocketAddrs};
 use std::str::FromStr;
@@ -101,11 +101,20 @@ impl Probe for SnmpProbe {
             Err(e) => return down(monitor, ts, started, &format!("bad oid {oid_str}: {e}")),
         };
 
+        // Bind the same address family as the target. With no bind address
+        // csnmp binds `[::]:0` and relies on v4-mapped IPv6, which fails for
+        // IPv4 agents on hosts where that mapping isn't available.
+        let bind: SocketAddr = if resolved.is_ipv4() {
+            (std::net::Ipv4Addr::UNSPECIFIED, 0).into()
+        } else {
+            (std::net::Ipv6Addr::UNSPECIFIED, 0).into()
+        };
         let client = match Snmp2cClient::new(
             resolved as SocketAddr,
             community.into_bytes(),
-            None,
+            Some(bind),
             Some(to),
+            0, // one attempt; the monitor's own retry policy handles flaps
         )
         .await
         {
@@ -120,12 +129,21 @@ impl Probe for SnmpProbe {
                 status: MonitorStatus::Up,
                 latency_ms: Some(ms_i32(started.elapsed())),
                 status_code: None,
-                msg: Some(format!("{oid_str} = {val:?}")),
+                msg: Some(format!("{oid_str} = {}", show(&val))),
                 retries: 0,
                 important: false,
             },
             Err(e) => down(monitor, ts, started, &format!("get {oid_str}: {e}")),
         }
+    }
+}
+
+/// OCTET STRING values (sysDescr, sysName, ...) are text in practice; show
+/// them as such instead of a byte list. Everything else keeps its Debug form.
+fn show(v: &ObjectValue) -> String {
+    match v {
+        ObjectValue::String(b) => String::from_utf8_lossy(b).into_owned(),
+        other => format!("{other:?}"),
     }
 }
 
@@ -139,5 +157,20 @@ fn down(monitor: &Monitor, ts: OffsetDateTime, started: Instant, msg: &str) -> H
         msg: Some(msg.into()),
         retries: 0,
         important: false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::show;
+    use csnmp::ObjectValue;
+
+    #[test]
+    fn octet_strings_render_as_text() {
+        assert_eq!(
+            show(&ObjectValue::String(b"Linux host 6.1".to_vec())),
+            "Linux host 6.1"
+        );
+        assert_eq!(show(&ObjectValue::Integer(7)), "Integer(7)");
     }
 }
