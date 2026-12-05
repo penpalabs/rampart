@@ -485,4 +485,22 @@ mod password_tests {
         // Single repeated char.
         assert!(validate_password("aaaaaaaaaaaa", "a@b.com").is_err());
     }
+
+    /// A hash produced by the argon2 crate in production today. Password
+    /// hashes are stored, so every future argon2 upgrade must still verify
+    /// them, or existing users get locked out.
+    #[test]
+    fn verifies_hash_from_current_argon2() {
+        use super::verify_password;
+        let stored = "$argon2id$v=19$m=19456,t=2,p=1$/DOEJu9bGGb0YKndtRAzqA$3jY8XbLiWLLYgLUEdU76Ml4/1rZ4K4m2I/Vkhfg0+Mg";
+        assert!(verify_password("correct-horse-battery-9", stored));
+        assert!(!verify_password("correct-horse-battery-8", stored));
+    }
+
+    #[test]
+    fn new_hashes_keep_the_stored_parameters() {
+        let h = super::hash_password("correct-horse-battery-9").unwrap();
+        assert!(h.starts_with("$argon2id$v=19$m=19456,t=2,p=1$"), "{h}");
+        assert!(super::verify_password("correct-horse-battery-9", &h));
+    }
 }
