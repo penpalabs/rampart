@@ -94,7 +94,7 @@ async fn enable(
         .totp_secret
         .ok_or_else(|| ApiError::BadRequest("call /setup first".into()))?;
 
-    if !totp::verify(&secret, &input.code) {
+    if !totp_accepts(&state, user.0.id, &secret, &input.code).await? {
         return Err(ApiError::BadRequest("invalid code".into()));
     }
 
@@ -127,15 +127,15 @@ async fn disable(
     }
     // Code can be either a TOTP or a recovery code — either proves
     // the user holds the second factor or has the printed escape hatch.
-    let code_ok = raw
-        .totp_secret
-        .as_deref()
-        .map(|s| totp::verify(s, &input.code))
-        .unwrap_or(false)
-        || state
-            .store()
-            .consume_recovery_code(user.0.id, &input.code)
-            .await?;
+    let code_ok = match raw.totp_secret.as_deref() {
+        Some(s) if totp_accepts(&state, user.0.id, s, &input.code).await? => true,
+        _ => {
+            state
+                .store()
+                .consume_recovery_code(user.0.id, &input.code)
+                .await?
+        }
+    };
 
     if !code_ok {
         return Err(ApiError::BadRequest("invalid code".into()));
@@ -194,15 +194,15 @@ async fn verify(
     // Re-load secret since `get` strips it.
     let with_hash = state.store().get_user_by_email(&raw.email).await?;
 
-    let code_ok = with_hash
-        .totp_secret
-        .as_deref()
-        .map(|s| totp::verify(s, &input.code))
-        .unwrap_or(false)
-        || state
-            .store()
-            .consume_recovery_code(user_id, &input.code)
-            .await?;
+    let code_ok = match with_hash.totp_secret.as_deref() {
+        Some(s) if totp_accepts(&state, user_id, s, &input.code).await? => true,
+        _ => {
+            state
+                .store()
+                .consume_recovery_code(user_id, &input.code)
+                .await?
+        }
+    };
 
     if !code_ok {
         // Security event: password was correct but the second factor
@@ -279,4 +279,20 @@ async fn verify(
         Json(VerifyResp { user }),
     )
         .into_response())
+}
+
+/// A TOTP code is accepted only if it matches and its time step has not
+/// been used before for this user (RFC 6238 §5.2), so an observed code
+/// cannot be replayed within its validity window.
+async fn totp_accepts(
+    state: &AppState,
+    user: rampart_core::ids::UserId,
+    secret: &str,
+    code: &str,
+) -> Result<bool, ApiError> {
+    let Some(step) = totp::matched_step(secret, code) else {
+        return Ok(false);
+    };
+    let step = i64::try_from(step).map_err(|_| ApiError::Unauthorized)?;
+    Ok(state.store().claim_user_totp_step(user, step).await?)
 }

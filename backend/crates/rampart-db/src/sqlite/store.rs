@@ -2524,6 +2524,9 @@ impl StoreUsers for SqliteStore {
     async fn disable_user_totp(&self, id: UserId) -> DbResult<()> {
         crate::sqlite::users::disable_totp(&self.pool, id).await
     }
+    async fn claim_user_totp_step(&self, id: UserId, step: i64) -> DbResult<bool> {
+        crate::sqlite::users::claim_totp_step(&self.pool, id, step).await
+    }
 
     async fn mark_user_login(&self, id: UserId) -> DbResult<()> {
         crate::sqlite::users::mark_login(&self.pool, id).await

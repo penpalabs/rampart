@@ -149,12 +149,28 @@ pub async fn list(pool: &MySqlPool) -> DbResult<Vec<User>> {
 }
 
 pub async fn set_totp_secret(pool: &MySqlPool, id: UserId, secret: &str) -> DbResult<()> {
-    sqlx::query("UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE id = ?")
-        .bind(secret)
-        .bind(id.0.to_string())
-        .execute(pool)
-        .await?;
+    sqlx::query(
+        "UPDATE users SET totp_secret = ?, totp_enabled = 0, totp_last_step = NULL WHERE id = ?",
+    )
+    .bind(secret)
+    .bind(id.0.to_string())
+    .execute(pool)
+    .await?;
     Ok(())
+}
+
+/// See `crate::users::claim_totp_step`.
+pub async fn claim_totp_step(pool: &MySqlPool, id: UserId, step: i64) -> DbResult<bool> {
+    let r = sqlx::query(
+        "UPDATE users SET totp_last_step = ?
+         WHERE id = ? AND (totp_last_step IS NULL OR totp_last_step < ?)",
+    )
+    .bind(step)
+    .bind(id.0.to_string())
+    .bind(step)
+    .execute(pool)
+    .await?;
+    Ok(r.rows_affected() == 1)
 }
 
 pub async fn enable_totp(pool: &MySqlPool, id: UserId) -> DbResult<()> {
@@ -166,10 +182,12 @@ pub async fn enable_totp(pool: &MySqlPool, id: UserId) -> DbResult<()> {
 }
 
 pub async fn disable_totp(pool: &MySqlPool, id: UserId) -> DbResult<()> {
-    sqlx::query("UPDATE users SET totp_secret = NULL, totp_enabled = 0 WHERE id = ?")
-        .bind(id.0.to_string())
-        .execute(pool)
-        .await?;
+    sqlx::query(
+        "UPDATE users SET totp_secret = NULL, totp_enabled = 0, totp_last_step = NULL WHERE id = ?",
+    )
+    .bind(id.0.to_string())
+    .execute(pool)
+    .await?;
     super::sessions::delete_for_user(pool, id).await?;
     Ok(())
 }
@@ -426,6 +444,12 @@ mod tests {
         enable_totp(&pool, u.id).await.unwrap();
         assert!(get(&pool, u.id).await.unwrap().totp_enabled);
 
+        // Each TOTP step is accepted once, and never an older one (RFC 6238 §5.2).
+        assert!(claim_totp_step(&pool, u.id, 100).await.unwrap());
+        assert!(!claim_totp_step(&pool, u.id, 100).await.unwrap());
+        assert!(!claim_totp_step(&pool, u.id, 99).await.unwrap());
+        assert!(claim_totp_step(&pool, u.id, 101).await.unwrap());
+
         // 3rd failure (max=3) locks for 5 min.
         assert!(!record_totp_failure(&pool, u.id, 3, 5).await.unwrap());
         assert!(!record_totp_failure(&pool, u.id, 3, 5).await.unwrap());
@@ -437,6 +461,8 @@ mod tests {
 
         disable_totp(&pool, u.id).await.unwrap();
         assert!(!get(&pool, u.id).await.unwrap().totp_enabled);
+        // Disabling forgets the last step, so a re-enrolled secret starts fresh.
+        assert!(claim_totp_step(&pool, u.id, 1).await.unwrap());
     }
 
     #[sqlx::test(migrations = "../../migrations-mysql")]

@@ -70,3 +70,97 @@ async fn require_2fa_gate_blocks_mutations_but_allows_enrollment(pool: PgPool) {
         "the user must always be able to enroll"
     );
 }
+
+/// Code for `secret_b32` at unix time `t`, built the same way an
+/// authenticator app would (SHA-1, 6 digits, 30 s).
+fn code_at(secret_b32: &str, t: u64) -> String {
+    let raw = base32::decode(base32::Alphabet::Rfc4648 { padding: false }, secret_b32).unwrap();
+    totp_rs::Builder::new()
+        .with_secret(raw)
+        .build()
+        .unwrap()
+        .generate(t)
+        .to_string()
+}
+
+/// Log in with the admin password; 2FA is on, so this returns a challenge.
+async fn challenge(router: &axum::Router) -> String {
+    let (s, _, body) = request(
+        router,
+        Method::POST,
+        "/v1/auth/login",
+        Some(json!({
+            "email": "admin@example.com",
+            "password": "correct-horse-battery-staple",
+        })),
+        None,
+    )
+    .await;
+    assert_eq!(
+        s,
+        StatusCode::ACCEPTED,
+        "login must ask for the second factor"
+    );
+    let v: serde_json::Value = serde_json::from_slice(&body).unwrap();
+    v["challenge_token"].as_str().unwrap().to_owned()
+}
+
+async fn verify(router: &axum::Router, code: &str) -> StatusCode {
+    let token = challenge(router).await;
+    request(
+        router,
+        Method::POST,
+        "/v1/auth/2fa/verify",
+        Some(json!({ "challenge_token": token, "code": code })),
+        None,
+    )
+    .await
+    .0
+}
+
+/// RFC 6238 §5.2: a TOTP code is accepted at most once, so a code seen by
+/// someone else (shoulder-surfed, phished, logged) cannot open a second
+/// session inside its validity window.
+#[sqlx::test(migrations = "../../migrations")]
+async fn totp_code_is_single_use(pool: PgPool) {
+    let router = common::router(pool);
+    let admin = register_admin(&router).await;
+
+    let setup: serde_json::Value = common::json(
+        &router,
+        Method::POST,
+        "/v1/auth/2fa/setup",
+        None,
+        Some(&admin),
+    )
+    .await;
+    let secret = setup["secret"].as_str().unwrap().to_owned();
+
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let current = code_at(&secret, now);
+    // One step ahead: inside the ±1 skew window even if the clock ticks over
+    // during the test.
+    let next = code_at(&secret, now + 30);
+
+    let (s, _, _) = request(
+        &router,
+        Method::POST,
+        "/v1/auth/2fa/enable",
+        Some(json!({ "code": current })),
+        Some(&admin),
+    )
+    .await;
+    assert!(s.is_success(), "enable with a fresh code: {s}");
+
+    // The code that enabled 2FA cannot also log in.
+    assert_eq!(verify(&router, &current).await, StatusCode::UNAUTHORIZED);
+    // A later code works once …
+    assert!(verify(&router, &next).await.is_success());
+    // … and never again.
+    assert_eq!(verify(&router, &next).await, StatusCode::UNAUTHORIZED);
+    // An older step is no longer accepted either.
+    assert_eq!(verify(&router, &current).await, StatusCode::UNAUTHORIZED);
+}
