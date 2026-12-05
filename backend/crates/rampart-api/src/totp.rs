@@ -26,14 +26,12 @@ pub fn provisioning_uri(secret_b32: &str, account: &str) -> Result<String, Strin
         .map_err(|e| format!("otpauth url: {e}"))
 }
 
-/// Verify a 6-digit code against the secret. Accepts the current step
-/// or either neighbour to absorb clock skew.
-pub fn verify(secret_b32: &str, code: &str) -> bool {
-    let code = code.trim();
-    let Ok(totp) = build_totp(secret_b32, "_") else {
-        return false;
-    };
-    totp.check_current(code).is_some()
+/// Check a 6-digit code against the secret, accepting the current step or
+/// either neighbour to absorb clock skew. Returns the matched time step.
+/// The caller must also claim that step (`Store::claim_user_totp_step`) so
+/// the code cannot be used twice (RFC 6238 §5.2).
+pub fn matched_step(secret_b32: &str, code: &str) -> Option<u64> {
+    build_totp(secret_b32, "_").ok()?.check_current(code.trim())
 }
 
 fn build_totp(secret_b32: &str, account: &str) -> Result<Totp, String> {
@@ -74,8 +72,8 @@ mod tests {
     #[test]
     fn verify_rejects_garbage() {
         let s = generate_secret();
-        assert!(!verify(&s, "000000"));
-        assert!(!verify(&s, "not-a-number"));
+        assert!(matched_step(&s, "not-a-number").is_none());
+        assert!(matched_step("not base32!", "123456").is_none());
     }
 
     /// RFC 6238 Appendix B, SHA-1 (secret = ASCII "12345678901234567890"),

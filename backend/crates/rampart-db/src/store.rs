@@ -1619,6 +1619,10 @@ pub trait StoreUsers: Send + Sync {
 
     async fn disable_user_totp(&self, id: UserId) -> DbResult<()>;
 
+    /// Accept a TOTP code's time step at most once per user (RFC 6238 §5.2).
+    /// `false` means this step or a later one was already used.
+    async fn claim_user_totp_step(&self, id: UserId, step: i64) -> DbResult<bool>;
+
     async fn mark_user_login(&self, id: UserId) -> DbResult<()>;
 
     async fn user_totp_locked_until(&self, id: UserId) -> DbResult<Option<OffsetDateTime>>;
@@ -4142,6 +4146,9 @@ impl StoreUsers for PgStore {
 
     async fn disable_user_totp(&self, id: UserId) -> DbResult<()> {
         crate::users::disable_totp(&self.pool, id).await
+    }
+    async fn claim_user_totp_step(&self, id: UserId, step: i64) -> DbResult<bool> {
+        crate::users::claim_totp_step(&self.pool, id, step).await
     }
 
     async fn mark_user_login(&self, id: UserId) -> DbResult<()> {

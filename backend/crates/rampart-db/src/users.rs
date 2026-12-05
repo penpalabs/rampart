@@ -191,7 +191,7 @@ pub async fn get(pool: &DbPool, id: UserId) -> DbResult<User> {
 /// before we flip the flag.
 pub async fn set_totp_secret(pool: &DbPool, id: UserId, secret: &str) -> DbResult<()> {
     sqlx::query!(
-        "UPDATE users SET totp_secret = $1, totp_enabled = FALSE WHERE id = $2",
+        "UPDATE users SET totp_secret = $1, totp_enabled = FALSE, totp_last_step = NULL WHERE id = $2",
         secret,
         id.0,
     )
@@ -212,7 +212,7 @@ pub async fn enable_totp(pool: &DbPool, id: UserId) -> DbResult<()> {
 /// enrollment starts clean.
 pub async fn disable_totp(pool: &DbPool, id: UserId) -> DbResult<()> {
     sqlx::query!(
-        "UPDATE users SET totp_secret = NULL, totp_enabled = FALSE WHERE id = $1",
+        "UPDATE users SET totp_secret = NULL, totp_enabled = FALSE, totp_last_step = NULL WHERE id = $1",
         id.0,
     )
     .execute(pool)
@@ -220,6 +220,22 @@ pub async fn disable_totp(pool: &DbPool, id: UserId) -> DbResult<()> {
     // Disabling 2FA is a security downgrade — revoke all sessions.
     crate::sessions::delete_for_user(pool, id).await?;
     Ok(())
+}
+
+/// Record that a TOTP code from time step `step` was accepted. Returns
+/// `false` if a code from this step (or a later one) was already accepted,
+/// so each code works once (RFC 6238 §5.2). Atomic: of two concurrent
+/// requests with the same code, only one gets `true`.
+pub async fn claim_totp_step(pool: &DbPool, id: UserId, step: i64) -> DbResult<bool> {
+    let r = sqlx::query!(
+        "UPDATE users SET totp_last_step = $2
+         WHERE id = $1 AND (totp_last_step IS NULL OR totp_last_step < $2)",
+        id.0,
+        step,
+    )
+    .execute(pool)
+    .await?;
+    Ok(r.rows_affected() == 1)
 }
 
 pub async fn mark_login(pool: &DbPool, id: UserId) -> DbResult<()> {
