@@ -17,6 +17,29 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.159.1](https://github.com/penpalabs/rampart/compare/v0.159.0...v0.159.1) (2026-12-05)
+
+
+### 🐞 Bug Fixes
+
+* **checker:** AMQP and SNMP probes report down against healthy targets ([#184](https://github.com/penpalabs/rampart/issues/184)) ([69ff97f](https://github.com/penpalabs/rampart/commit/69ff97fc2943c8b908ec4352fbd4fd2f8212beb1))
+* **i18n:** remove repeated keys from the locale dictionaries ([#194](https://github.com/penpalabs/rampart/issues/194)) ([f537d49](https://github.com/penpalabs/rampart/commit/f537d49157d0c1e5e8fff36fce08cfd61fbd6fa9)), closes [#193](https://github.com/penpalabs/rampart/issues/193)
+
+
+### 📦 Dependencies
+
+* **agent:** sysinfo 0.40 ([#185](https://github.com/penpalabs/rampart/issues/185)) ([76f2a7b](https://github.com/penpalabs/rampart/commit/76f2a7b7f90656791fe11250601acac320189356))
+* **cargo:** argon2 0.6 ([#190](https://github.com/penpalabs/rampart/issues/190)) ([1b97a28](https://github.com/penpalabs/rampart/commit/1b97a28099e54c42352401ba86eded453cec84e7))
+* **cargo:** major updates that need no code changes ([#183](https://github.com/penpalabs/rampart/issues/183)) ([541c5fa](https://github.com/penpalabs/rampart/commit/541c5facca7599eecf4ee25aeb8001a1ffafa610))
+* **cargo:** rand 0.10 ([#187](https://github.com/penpalabs/rampart/issues/187)) ([2537e1e](https://github.com/penpalabs/rampart/commit/2537e1e8025d195f68c43bde815eca53a4d7f0a8))
+* **cargo:** totp-rs 6 ([#191](https://github.com/penpalabs/rampart/issues/191)) ([0f74b6f](https://github.com/penpalabs/rampart/commit/0f74b6f6ee05ee0c71fb0ffcd039ba373e084c28))
+
+
+### 📝 Documentation
+
+* archive hackathon notes, drop old org references and pinned versions ([#174](https://github.com/penpalabs/rampart/issues/174)) ([14df4b1](https://github.com/penpalabs/rampart/commit/14df4b13879ebd556a20bede0367c3ab10017d0b))
+* README reflects current backend support and signed releases ([#173](https://github.com/penpalabs/rampart/issues/173)) ([b544c0c](https://github.com/penpalabs/rampart/commit/b544c0c2a6134d50f505b0676bcf4cb525e0109d))
+
 ## [0.159.0](https://github.com/penpalabs/rampart/compare/v0.158.4...v0.159.0) (2026-12-04)
 
 
