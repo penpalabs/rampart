@@ -62,11 +62,11 @@ pub async fn remaining(pool: &MySqlPool, user: UserId) -> DbResult<i64> {
 }
 
 fn generate_code() -> String {
-    use rand::Rng;
+    use rand::RngExt;
     const ALPHA: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no I/O/0/1
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     let raw: String = (0..10)
-        .map(|_| ALPHA[rng.gen_range(0..ALPHA.len())] as char)
+        .map(|_| ALPHA[rng.random_range(0..ALPHA.len())] as char)
         .collect();
     format!("{}-{}", &raw[..5], &raw[5..])
 }

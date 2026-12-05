@@ -15,11 +15,11 @@ use uuid::Uuid;
 // ponytail: tiny token generator duplicated from the PG module rather than
 // widening its visibility — 8 lines, no shared state.
 fn generate_token() -> String {
-    use rand::Rng;
+    use rand::RngExt;
     const ALPHA: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     (0..32)
-        .map(|_| ALPHA[rng.gen_range(0..ALPHA.len())] as char)
+        .map(|_| ALPHA[rng.random_range(0..ALPHA.len())] as char)
         .collect()
 }
 

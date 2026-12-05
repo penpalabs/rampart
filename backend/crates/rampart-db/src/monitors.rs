@@ -316,11 +316,11 @@ pub async fn regenerate_push_token(
 /// even an extremely unlikely collision becomes a transient DB error
 /// the caller can retry.
 fn generate_push_token() -> String {
-    use rand::Rng;
+    use rand::RngExt;
     const ALPHA: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     (0..24)
-        .map(|_| ALPHA[rng.gen_range(0..ALPHA.len())] as char)
+        .map(|_| ALPHA[rng.random_range(0..ALPHA.len())] as char)
         .collect()
 }
 

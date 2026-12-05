@@ -283,12 +283,12 @@ async fn discover(client: &reqwest::Client, issuer: &str) -> Result<Discovery, A
 }
 
 fn rand_token() -> String {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
     (0..48)
         .map(|_| {
             const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-            A[rng.gen_range(0..A.len())] as char
+            A[rng.random_range(0..A.len())] as char
         })
         .collect()
 }
