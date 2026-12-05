@@ -6,7 +6,6 @@
 //! otpauth URI doesn't specify otherwise.
 
 use base32::Alphabet;
-use rand::RngCore;
 use totp_rs::{Algorithm, TOTP};
 
 const ISSUER: &str = "Rampart";
@@ -14,8 +13,7 @@ const ISSUER: &str = "Rampart";
 /// 160-bit random secret encoded as base32 (no padding) — the canonical
 /// shape for otpauth URIs.
 pub fn generate_secret() -> String {
-    let mut bytes = [0u8; 20];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    let bytes: [u8; 20] = rand::random();
     base32::encode(Alphabet::Rfc4648 { padding: false }, &bytes)
 }
 

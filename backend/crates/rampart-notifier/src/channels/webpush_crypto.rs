@@ -56,7 +56,7 @@ pub fn encrypt(
     // hard-coded-cryptographic-value query on the `[0u8; 16]` literal,
     // even though the buffer is immediately overwritten.
     let salt: [u8; 16] = rand::random();
-    let as_secret = SecretKey::random(&mut rand::thread_rng());
+    let as_secret = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
     encrypt_with_keys(plaintext, ua_public, auth_secret, &as_secret, &salt)
 }
 
@@ -166,7 +166,7 @@ pub fn vapid_authorization(
 /// private_pkcs8_der_b64). Stored in settings on first use.
 pub fn generate_vapid_keys() -> (String, String) {
     use p256::pkcs8::EncodePrivateKey;
-    let secret = SecretKey::random(&mut rand::thread_rng());
+    let secret = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
     let public_point = secret.public_key().to_encoded_point(false);
     let public_b64 = URL_SAFE_NO_PAD.encode(public_point.as_bytes());
     let pkcs8 = secret
@@ -298,7 +298,7 @@ mod tests {
     // `encrypt` path, not just fixed vectors).
     #[test]
     fn random_roundtrip() {
-        let ua_secret = SecretKey::random(&mut rand::thread_rng());
+        let ua_secret = SecretKey::random(&mut p256::elliptic_curve::rand_core::OsRng);
         let ua_public = ua_secret
             .public_key()
             .to_encoded_point(false)

@@ -541,11 +541,11 @@ pub async fn set_active_by_tag(
 // ── push-token + run lifecycle ───────────────────────────────────────────────
 
 fn generate_push_token() -> String {
-    use rand::Rng;
+    use rand::RngExt;
     const ALPHA: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
     (0..24)
-        .map(|_| ALPHA[rng.gen_range(0..ALPHA.len())] as char)
+        .map(|_| ALPHA[rng.random_range(0..ALPHA.len())] as char)
         .collect()
 }
 

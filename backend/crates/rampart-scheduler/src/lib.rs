@@ -1161,10 +1161,9 @@ impl Scheduler {
             // subsequent ticks. Cancellable so a paused/deleted monitor still
             // tears down promptly.
             let jitter_secs = {
-                use rand::Rng;
                 let cap = (initial_interval as u64).min(30);
                 if cap > 0 {
-                    rand::thread_rng().gen_range(0..=cap)
+                    rand::random_range(0..=cap)
                 } else {
                     0
                 }

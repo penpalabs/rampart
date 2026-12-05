@@ -32,10 +32,10 @@ const KEY_LEN: usize = 32;
 const KEY_ALPHA: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
 fn random_token(len: usize) -> String {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
     (0..len)
-        .map(|_| KEY_ALPHA[rng.gen_range(0..KEY_ALPHA.len())] as char)
+        .map(|_| KEY_ALPHA[rng.random_range(0..KEY_ALPHA.len())] as char)
         .collect()
 }
 
