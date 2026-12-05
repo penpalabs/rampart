@@ -153,11 +153,15 @@ fn mac_key() -> Option<Vec<u8>> {
 }
 
 fn mac_hex(data: &[u8]) -> String {
+    mac_hex_with(mac_key().as_deref(), data)
+}
+
+fn mac_hex_with(key: Option<&[u8]>, data: &[u8]) -> String {
     use sha2::{Digest, Sha256};
-    match mac_key() {
+    match key {
         Some(key) => {
             use hmac::{Hmac, Mac};
-            let mut m = <Hmac<Sha256>>::new_from_slice(&key).expect("hmac accepts any key length");
+            let mut m = <Hmac<Sha256>>::new_from_slice(key).expect("hmac accepts any key length");
             m.update(data);
             hex::encode(m.finalize().into_bytes())
         }
@@ -539,6 +543,22 @@ pub async fn export_batch(
 mod tests {
     use super::*;
     use sqlx::PgPool;
+
+    /// Stored audit hashes must stay byte-identical across sha2/hmac
+    /// upgrades, or `verify_chain` reports the whole log as tampered.
+    #[test]
+    fn mac_matches_standard_vectors() {
+        // FIPS 180-2 SHA-256("abc") — the no-key fallback.
+        assert_eq!(
+            mac_hex_with(None, b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        // RFC 4231 test case 2 — the keyed HMAC-SHA256 path.
+        assert_eq!(
+            mac_hex_with(Some(b"Jefe"), b"what do ya want for nothing?"),
+            "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+        );
+    }
 
     fn entry<'a>(action: &'a str, ip: Option<IpAddr>) -> NewEntry<'a> {
         NewEntry {

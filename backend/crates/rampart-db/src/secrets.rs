@@ -205,4 +205,18 @@ mod tests {
         }
         assert!(!key_too_weak(&strong));
     }
+
+    /// A value sealed by the aes-gcm crate in production today, under a fixed
+    /// key. Sealed configs are stored, so every future aes-gcm upgrade must
+    /// still open them.
+    #[test]
+    fn opens_value_sealed_by_current_aes_gcm() {
+        let key: [u8; 32] = core::array::from_fn(|i| i as u8);
+        let c = Aes256Gcm::new(Key::<Aes256Gcm>::from_slice(&key));
+        let sealed = json!({"__enc1": "ish4i4W9kriFM6cUYAj2BxMZmGm5ervw9mJehNSzqKzpGFP/6SyrjbLdDODRSm/2MZOskd9S6zH/dNvbo6AYi/QUpt2bO8WEd32n+KrUBF+Hpw=="});
+        assert_eq!(
+            open_with(Some(&c), sealed),
+            json!({"token": "s3cr3t", "url": "https://hooks.example.com/x"})
+        );
+    }
 }
