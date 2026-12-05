@@ -310,14 +310,20 @@ fn collect_host_metrics(sys: &mut sysinfo::System) -> String {
         let _ = writeln!(out, "host_mem_used_bytes {used}");
     }
 
-    let load = sysinfo::System::load_average();
-    let _ = writeln!(out, "host_load1 {:.2}", load.one);
-    let _ = writeln!(out, "host_load5 {:.2}", load.five);
-    let _ = writeln!(out, "host_load15 {:.2}", load.fifteen);
-    let _ = writeln!(out, "host_uptime_seconds {}", sysinfo::System::uptime());
+    // Each source can be unsupported on a platform; skip it rather than
+    // dropping the whole payload.
+    if let Ok(load) = sysinfo::System::load_average() {
+        let _ = writeln!(out, "host_load1 {:.2}", load.one);
+        let _ = writeln!(out, "host_load5 {:.2}", load.five);
+        let _ = writeln!(out, "host_load15 {:.2}", load.fifteen);
+    }
+    if let Ok(uptime) = sysinfo::System::uptime() {
+        let _ = writeln!(out, "host_uptime_seconds {uptime}");
+    }
 
     // Real filesystems only — pseudo mounts report zero capacity.
-    for disk in sysinfo::Disks::new_with_refreshed_list().list() {
+    let disks = sysinfo::Disks::new_with_refreshed_list();
+    for disk in disks.iter().flatten() {
         let total = disk.total_space();
         if total == 0 {
             continue;
@@ -333,7 +339,13 @@ fn collect_host_metrics(sys: &mut sysinfo::System) -> String {
 /// Push host metrics every `interval`. Failures log and retry next
 /// round — telemetry is best-effort, probing is the job.
 async fn host_metrics_loop(client: Arc<reqwest::Client>, cfg: Arc<Config>, interval: Duration) {
-    let mut sys = sysinfo::System::new();
+    let mut sys = match sysinfo::System::new() {
+        Ok(sys) => sys,
+        Err(e) => {
+            warn!(error = %e, "host metrics unsupported on this platform; not pushing them");
+            return;
+        }
+    };
     // Prime the CPU counters so the first reported round has a window.
     sys.refresh_cpu_usage();
     loop {
@@ -359,7 +371,7 @@ mod tests {
 
     #[test]
     fn host_metrics_payload_parses_as_promtext() {
-        let mut sys = sysinfo::System::new();
+        let mut sys = sysinfo::System::new().unwrap();
         sys.refresh_cpu_usage();
         let payload = collect_host_metrics(&mut sys);
         let parsed = rampart_core::promtext::parse(&payload);
