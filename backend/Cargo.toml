@@ -112,7 +112,7 @@ snap        = "1"
 sourcemap   = "9"
 async-trait = "0.1"
 validator   = { version = "0.21", features = ["derive"] }
-argon2      = "0.5"
+argon2      = "0.6"
 rand        = "0.10"
 url         = "2.5"
 once_cell   = "1.19"
