@@ -38,9 +38,12 @@ const CONFIRM    = /turn off 2fa/i;
  * The base32 secret format is the standard RFC 4648 alphabet without
  * padding (which is what `totp-rs` emits in `otpauth` mode + what
  * Authenticator apps expect). Capital letters only; spaces stripped.
+ *
+ * `stepOffset` shifts the 30 s counter: the server accepts one step either
+ * side of now, but each step only once (RFC 6238 §5.2).
  */
-async function totpCodeFor(page, base32) {
-  return page.evaluate(async (b32) => {
+async function totpCodeFor(page, base32, stepOffset = 0) {
+  return page.evaluate(async ([b32, shift]) => {
     const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
     const clean = b32.toUpperCase().replace(/[^A-Z2-7]/g, '');
     const out = [];
@@ -57,7 +60,7 @@ async function totpCodeFor(page, base32) {
     }
     const key = new Uint8Array(out);
 
-    const counter = Math.floor(Date.now() / 30_000);
+    const counter = Math.floor(Date.now() / 30_000) + shift;
     const buf = new ArrayBuffer(8);
     const dv = new DataView(buf);
     dv.setUint32(0, Math.floor(counter / 0x100000000));
@@ -75,7 +78,7 @@ async function totpCodeFor(page, base32) {
       |   hmac[offset + 3])
       % 1_000_000;
     return String(code).padStart(6, '0');
-  }, base32);
+  }, [base32, stepOffset]);
 }
 
 // ──────────────────────────────────────────────────────────────────────
@@ -138,11 +141,13 @@ test('TOTP enrol → activate → recovery codes → disable', async ({ page }) 
   await gotoView(page, '#/security');
   await expect(page.getByRole('button', { name: DISABLE })).toBeVisible({ timeout: 5_000 });
 
-  // 6. Disable: click "Turn off two-factor", fill password + a fresh
-  //    TOTP code, confirm.
+  // 6. Disable: click "Turn off two-factor", fill password + a TOTP code,
+  //    confirm. The activation code's step is already used and a code is
+  //    accepted only once, so take the next step (inside the ±1 window),
+  //    just as a user would wait for the authenticator to roll over.
   await page.getByRole('button', { name: DISABLE }).click();
   await page.getByPlaceholder(/^password$/i).fill(fixtures.ADMIN_PASSWORD);
-  const codeAgain = await totpCodeFor(page, secret);
+  const codeAgain = await totpCodeFor(page, secret, 1);
   await page.locator('input.input.mono').fill(codeAgain);
   await page.getByRole('button', { name: CONFIRM }).click();
 
