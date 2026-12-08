@@ -74,6 +74,8 @@ The version baked into `/healthz` is the source of truth for "what build is runn
 | `POST /v1/auth/2fa/enable`          | `{code}` → `{recovery_codes}`            | (same) |
 | `POST /v1/auth/2fa/verify`          | `{challenge_token, code}` (login completion) | (same) |
 | `POST /v1/auth/2fa/disable`         | `{password, code}`                       | (same) |
+
+A TOTP code is accepted once (RFC 6238 §5.2): `enable`, `verify` and `disable` reject a code whose 30 s step is not newer than the last one accepted for that user, even inside the ±1 step clock-skew window. Recovery codes are single-use as before.
 | `POST /v1/users/me/password`        | `{old_password, new_password}`           | [`routes/users.rs`](https://github.com/penpalabs/rampart/blob/main/backend/crates/rampart-api/src/routes/users.rs) |
 
 Failed-login costs a constant-time Argon2 hash compare regardless of whether the user exists — defends against user-enumeration via timing.

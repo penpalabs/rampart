@@ -99,6 +99,10 @@ row to subscribe the browser.
 `#/security` → "Set up authenticator" → scan QR → enter code → save
 the recovery codes somewhere safe.
 
+Each code works once. Signing in, turning 2FA on and turning it off each
+use up the current code, so for the next one wait for your authenticator
+to show a new code (at most 30 s).
+
 ### 8. (Optional) Status page
 
 `#/status-page` → `+ New status page` → pick a slug → attach monitors →
