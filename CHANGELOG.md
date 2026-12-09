@@ -17,6 +17,13 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.159.2](https://github.com/penpalabs/rampart/compare/v0.159.1...v0.159.2) (2026-12-08)
+
+
+### 📦 Dependencies
+
+* **cargo:** serde_json 1.0.157 and libsqlite3-sys 0.40 for RustSec advisories ([#208](https://github.com/penpalabs/rampart/issues/208)) ([bcd3b99](https://github.com/penpalabs/rampart/commit/bcd3b99eba9f75ab1b420c82ad9bd0f5b151aeca)), closes [#206](https://github.com/penpalabs/rampart/issues/206)
+
 ## [0.159.1](https://github.com/penpalabs/rampart/compare/v0.159.0...v0.159.1) (2026-12-08)
 
 
