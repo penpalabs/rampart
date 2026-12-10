@@ -17,6 +17,27 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.160.0](https://github.com/penpalabs/rampart/compare/v0.159.3...v0.160.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **auth:** automation that creates the first admin through POST /v1/auth/register on a fresh instance must send `setup_token`. SSO-only setups must create the first admin through the setup-token signup form. Existing installs are unaffected.
+
+### 🔒 Security
+
+* **auth:** require a one-time setup token for first-run signup (GHSA-m8rv-w6c4-hwpf) ([#221](https://github.com/penpalabs/rampart/issues/221)) ([7935af8](https://github.com/penpalabs/rampart/commit/7935af88f47d7dd543b00f525892cac846b8bae2))
+
+
+### 🐞 Bug Fixes
+
+* **api:** restore log output when RAMPART_OTLP_ENDPOINT is unset ([#219](https://github.com/penpalabs/rampart/issues/219)) ([fd94a41](https://github.com/penpalabs/rampart/commit/fd94a41b16708f3ff138e91dff71fce311482e1f)), closes [#218](https://github.com/penpalabs/rampart/issues/218)
+
+
+### 📦 Dependencies
+
+* **cargo:** lettre 0.11.26 for RUSTSEC-2026-0665..0669 ([#216](https://github.com/penpalabs/rampart/issues/216)) ([52bf649](https://github.com/penpalabs/rampart/commit/52bf649f3c494e6fcd29fa6680af2d6de47a6cc4)), closes [#215](https://github.com/penpalabs/rampart/issues/215)
+
 ## [0.159.3](https://github.com/penpalabs/rampart/compare/v0.159.2...v0.159.3) (2026-12-10)
 
 
