@@ -17,6 +17,13 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.159.3](https://github.com/penpalabs/rampart/compare/v0.159.2...v0.159.3) (2026-12-10)
+
+
+### 📦 Dependencies
+
+* **cargo:** fix cargo deny yanked ([#211](https://github.com/penpalabs/rampart/issues/211)) ([bb373a0](https://github.com/penpalabs/rampart/commit/bb373a0bd4357b9aa0fb5cb1eaae83eef3fe1bba)), closes [#210](https://github.com/penpalabs/rampart/issues/210)
+
 ## [0.159.2](https://github.com/penpalabs/rampart/compare/v0.159.1...v0.159.2) (2026-12-08)
 
 
