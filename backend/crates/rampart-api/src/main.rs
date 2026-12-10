@@ -437,9 +437,15 @@ fn init_tracing() -> Option<rampart_api::self_telemetry::Guards> {
     tracing_subscriber::registry()
         .with(filter)
         .with(fmt_layer)
-        .with(otel_layers)
+        .with(non_empty(otel_layers))
         .init();
     guards
+}
+
+/// An empty `Vec` layer reports `Interest::never` for every callsite, which
+/// silences all other layers; `None` is a true no-op.
+fn non_empty<T>(layers: Vec<T>) -> Option<Vec<T>> {
+    (!layers.is_empty()).then_some(layers)
 }
 
 async fn shutdown_signal() {
@@ -465,5 +471,24 @@ async fn shutdown_signal() {
     tokio::select! {
         _ = ctrl_c => info!("received SIGINT, shutting down"),
         _ = terminate => info!("received SIGTERM, shutting down"),
+    }
+}
+
+#[cfg(test)]
+mod tracing_tests {
+    use tracing_subscriber::prelude::*;
+
+    // Regression: with RAMPART_OTLP_ENDPOINT unset, the empty OTel layer list
+    // used to disable every log line.
+    #[test]
+    fn logs_stay_enabled_without_otel_layers() {
+        let otel: Vec<Box<dyn tracing_subscriber::Layer<_> + Send + Sync>> = Vec::new();
+        let subscriber = tracing_subscriber::registry()
+            .with(tracing_subscriber::EnvFilter::new("info"))
+            .with(tracing_subscriber::fmt::layer().with_test_writer())
+            .with(super::non_empty(otel));
+        tracing::subscriber::with_default(subscriber, || {
+            assert!(tracing::enabled!(tracing::Level::INFO));
+        });
     }
 }
