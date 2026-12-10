@@ -17,7 +17,7 @@ fn new_http(name: &str, url: &str) -> Value {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn list_is_empty_after_signup(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let ms: Vec<Value> = json(&r, Method::GET, "/v1/monitors", None, Some(&c)).await;
     assert!(ms.is_empty());
@@ -25,7 +25,7 @@ async fn list_is_empty_after_signup(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn create_then_list_includes_it(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let created: Value = json(
         &r,
@@ -43,7 +43,7 @@ async fn create_then_list_includes_it(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn pause_resume_delete(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let created: Value = json(
         &r,
@@ -106,7 +106,7 @@ async fn pause_resume_delete(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn invalid_id_returns_400(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let (s, _, _) = request(&r, Method::GET, "/v1/monitors/not-a-uuid", None, Some(&c)).await;
     assert_eq!(s, StatusCode::BAD_REQUEST);
@@ -114,7 +114,7 @@ async fn invalid_id_returns_400(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn unknown_id_returns_404(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let fake = uuid::Uuid::new_v4();
     let (s, _, _) = request(
@@ -130,7 +130,7 @@ async fn unknown_id_returns_404(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn summary_and_history_endpoints_respond(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     // Empty arrays are valid responses pre-data.
     let (s1, _, b1) = request(&r, Method::GET, "/v1/monitors/summary", None, Some(&c)).await;
@@ -151,7 +151,7 @@ async fn summary_and_history_endpoints_respond(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn validation_rejects_below_min_interval(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let payload = json!({
         "name": "bad", "kind": "http", "url": "https://x.example.com",
@@ -163,7 +163,7 @@ async fn validation_rejects_below_min_interval(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn bulk_edit_sets_interval_on_all(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     // Create three monitors at the default 60s interval.
@@ -214,7 +214,7 @@ async fn bulk_edit_sets_interval_on_all(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn bulk_edit_dry_run_previews_without_mutating(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     // Two monitors at 60s; one will be left at 60 in the patch target only.
@@ -278,7 +278,7 @@ async fn bulk_edit_dry_run_previews_without_mutating(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn bulk_edit_returns_replayable_undo(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     let mut ids = Vec::new();

@@ -59,7 +59,7 @@ async fn heartbeats(router: &axum::Router, cookie: &str, id: &str) -> Vec<Value>
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn run_complete_records_duration(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
     let (id, token) = push_monitor(&router, &admin).await;
 
@@ -110,7 +110,7 @@ async fn run_complete_records_duration(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn fail_flips_down_immediately_and_recovers(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
     let (id, token) = push_monitor(&router, &admin).await;
 
@@ -150,7 +150,7 @@ async fn fail_flips_down_immediately_and_recovers(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn legacy_status_pings_still_work(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
     let (id, token) = push_monitor(&router, &admin).await;
 
@@ -213,7 +213,7 @@ async fn legacy_status_pings_still_work(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn cron_config_accepted_on_push_monitor(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
 
     // The schedule lives in freeform config — verify it round-trips and

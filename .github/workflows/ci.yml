@@ -305,6 +305,7 @@ jobs:
           export BIND_ADDR="${BIND_ADDR:-0.0.0.0:3001}"
           export RUST_LOG="${RUST_LOG:-rampart=warn,tower_http=warn}"
           export SQLX_OFFLINE="${SQLX_OFFLINE:-true}"
+          export RAMPART_SETUP_TOKEN="${RAMPART_SETUP_TOKEN:-e2e-setup-token}"
           exec "${BACKEND}/target/debug/rampart-api"
           SH
           chmod +x e2e/start-api.sh

@@ -23,7 +23,7 @@ fn template_payload(name: &str, monitor_name: &str, url: &str) -> Value {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn create_then_instantiate_creates_monitor(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     // No monitors yet.
@@ -66,7 +66,7 @@ async fn create_then_instantiate_creates_monitor(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn instantiate_without_override_uses_spec_name(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     let t: Value = json(
@@ -96,7 +96,7 @@ async fn instantiate_without_override_uses_spec_name(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn create_rejects_invalid_spec(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     let (status, _, _) = request(
@@ -115,7 +115,7 @@ async fn create_rejects_invalid_spec(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn delete_removes_template(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     let t: Value = json(

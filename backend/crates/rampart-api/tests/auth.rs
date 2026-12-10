@@ -10,7 +10,7 @@ use sqlx::PgPool;
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn me_reports_needs_setup_on_fresh_db(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let (status, _, bytes) = request(&r, Method::GET, "/v1/auth/me", None, None).await;
     assert_eq!(status, StatusCode::OK);
     let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
@@ -19,14 +19,14 @@ async fn me_reports_needs_setup_on_fresh_db(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn protected_route_unauthorized_without_cookie(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let (status, _, _) = request(&r, Method::GET, "/v1/monitors", None, None).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn register_then_protected_route_with_cookie(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let cookie = register_admin(&r).await;
     let (status, _, _) = request(&r, Method::GET, "/v1/monitors", None, Some(&cookie)).await;
     assert_eq!(status, StatusCode::OK);
@@ -34,7 +34,7 @@ async fn register_then_protected_route_with_cookie(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn second_register_returns_conflict(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     register_admin(&r).await;
     let (status, _, _) = request(
         &r,
@@ -49,7 +49,7 @@ async fn second_register_returns_conflict(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn register_rejects_short_password(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let (status, _, _) = request(
         &r,
         Method::POST,
@@ -63,7 +63,7 @@ async fn register_rejects_short_password(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn register_rejects_invalid_email(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let (status, _, _) = request(
         &r,
         Method::POST,
@@ -77,7 +77,7 @@ async fn register_rejects_invalid_email(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn login_wrong_password_returns_unauthorized(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     register_admin(&r).await;
     let (status, _, _) = request(
         &r,
@@ -92,7 +92,7 @@ async fn login_wrong_password_returns_unauthorized(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn login_right_password_sets_cookie(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     register_admin(&r).await;
     let (status, headers, _) = request(
         &r,
@@ -109,7 +109,7 @@ async fn login_right_password_sets_cookie(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn logout_clears_cookie_and_subsequent_request_401s(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let cookie = register_admin(&r).await;
 
     // Confirm session works pre-logout.
@@ -132,7 +132,7 @@ async fn logout_clears_cookie_and_subsequent_request_401s(pool: PgPool) {
 /// org is their active one.
 #[sqlx::test(migrations = "../../migrations")]
 async fn me_reports_active_org_role_not_global_role(pool: PgPool) {
-    let r = common::router(pool.clone());
+    let r = common::router(pool.clone()).await;
     // Bootstrap the install so registration is locked and a Default org exists.
     register_admin(&r).await;
 
@@ -179,9 +179,93 @@ async fn me_reports_active_org_role_not_global_role(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn health_endpoints_are_public(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     for path in ["/healthz", "/health", "/readyz"] {
         let (status, _, _) = request(&r, Method::GET, path, None, None).await;
         assert_eq!(status, StatusCode::OK, "{path} should be public");
     }
+}
+
+// ─── First-run setup token ───────────────────────────────────────────────
+
+fn signup(email: &str, token: Option<&str>) -> serde_json::Value {
+    let mut body = json!({ "email": email, "password": "correct-horse-battery-staple" });
+    if let Some(t) = token {
+        body["setup_token"] = json!(t);
+    }
+    body
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn register_requires_setup_token(pool: PgPool) {
+    let r = common::router(pool).await;
+    for token in [None, Some(""), Some("wrong-token")] {
+        let (status, _, _) = request(
+            &r,
+            Method::POST,
+            "/v1/auth/register",
+            Some(signup("attacker@x.com", token)),
+            None,
+        )
+        .await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "token {token:?}");
+    }
+    // The rejected attempts did not burn the real token.
+    register_admin(&r).await;
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn concurrent_first_run_signups_create_one_admin(pool: PgPool) {
+    let r = common::router(pool.clone()).await;
+    let attempts = (0..8).map(|i| {
+        let r = r.clone();
+        async move {
+            let body = signup(&format!("racer{i}@x.com"), Some(common::SETUP_TOKEN));
+            request(&r, Method::POST, "/v1/auth/register", Some(body), None)
+                .await
+                .0
+        }
+    });
+    let statuses = futures::future::join_all(attempts).await;
+    let created = statuses
+        .iter()
+        .filter(|s| **s == StatusCode::CREATED)
+        .count();
+    assert_eq!(created, 1, "statuses: {statuses:?}");
+    assert_eq!(rampart_db::users::count(&pool).await.unwrap(), 1);
+}
+
+#[sqlx::test(migrations = "../../migrations")]
+async fn setup_prepare_arms_only_while_no_users(pool: PgPool) {
+    let store = rampart_db::store::PgStore::new(pool.clone());
+    let key = rampart_api::setup::KEY;
+
+    let generated = rampart_api::setup::prepare(&store, None).await.unwrap();
+    assert_eq!(
+        generated.as_deref().map(str::len),
+        Some(32),
+        "random hex token"
+    );
+    let from_env = rampart_api::setup::prepare(&store, Some("operator-token".into()))
+        .await
+        .unwrap();
+    assert_eq!(from_env.as_deref(), Some("operator-token"));
+    assert!(
+        !rampart_api::setup::claim(&store, generated.as_deref().unwrap())
+            .await
+            .unwrap(),
+        "re-arming replaces the earlier token"
+    );
+
+    user_with_role(&pool, "admin@x.com", Role::Admin).await;
+    assert!(
+        rampart_api::setup::prepare(&store, Some("operator-token".into()))
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(rampart_db::settings::get(&pool, key)
+        .await
+        .unwrap()
+        .is_none());
 }

@@ -41,7 +41,7 @@ async fn create_http_monitor(r: &axum::Router, c: &str, name: &str) -> String {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn channels_crud_round_trip(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
 
     let ms: Vec<Value> = json(&r, Method::GET, "/v1/notifications", None, Some(&c)).await;
@@ -75,7 +75,7 @@ async fn channels_crud_round_trip(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn patch_renames_and_toggles_active(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let id = create_webhook_channel(&r, &c, "orig").await;
 
@@ -93,7 +93,7 @@ async fn patch_renames_and_toggles_active(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn attach_detach_via_api(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let mid = create_http_monitor(&r, &c, "m").await;
     let nid = create_webhook_channel(&r, &c, "n").await;
@@ -132,7 +132,7 @@ async fn attach_detach_via_api(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn counts_endpoint_reflects_attachments(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let mid = create_http_monitor(&r, &c, "cm").await;
     let nid = create_webhook_channel(&r, &c, "cn").await;
@@ -156,7 +156,7 @@ async fn counts_endpoint_reflects_attachments(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn template_assign_and_clear(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let nid = create_webhook_channel(&r, &c, "tn").await;
 
@@ -199,7 +199,7 @@ async fn template_assign_and_clear(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn rejects_unknown_channel_kind(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let (s, _, _) = request(
         &r,

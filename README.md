@@ -42,7 +42,7 @@ cd rampart
 docker compose up -d
 ```
 
-👉 **Open [http://localhost:3000](http://localhost:3000)** — Your first visit automatically creates the admin account. Migrations run on boot. That's it.
+👉 **Open [http://localhost:3000](http://localhost:3000)** and create the admin account with the one-time setup token from `docker compose logs rampart | grep 'setup token'`. Migrations run on boot. That's it.
 
 > 🎬 **Want the whole dashboard populated to look around first?** Run `docker compose exec rampart rampart-api seed-demo` — it fills every tier (monitors, errors, traces, logs, RUM, a detection finding, an alert rule, an SLO) with tagged `[demo]` data. Idempotent. See [`docs/DEMO.md`](docs/DEMO.md).
 >
@@ -203,6 +203,7 @@ rampart/
 git clone https://github.com/penpalabs/rampart.git
 cd rampart
 docker compose up -d           # builds image + starts postgres
+docker compose logs rampart | grep 'setup token'   # one-time token for the first signup
 ```
 👉 Open [http://localhost:3000](http://localhost:3000)
 

@@ -5,6 +5,8 @@ import { request as pwRequest, nextClientIp } from './fixtures.js';
 const ADMIN_EMAIL    = 'e2e-admin@example.com';
 const ADMIN_NAME     = 'E2E Admin';
 const ADMIN_PASSWORD = 'correct-horse-battery-staple';
+// Must match RAMPART_SETUP_TOKEN in start-api.sh (and the CI copy in ci.yml).
+const SETUP_TOKEN    = process.env.RAMPART_SETUP_TOKEN || 'e2e-setup-token';
 
 // `page.goto` that tolerates the concurrent-navigation aborts WebKit + Firefox
 // raise when the SPA redirects (e.g. the auth gate bouncing to #/login, or a
@@ -54,6 +56,7 @@ export async function signupAdmin(page) {
   await page.getByLabel(/email/i).fill(ADMIN_EMAIL);
   await page.getByLabel(/name/i).fill(ADMIN_NAME);
   await page.getByLabel(/password/i).fill(ADMIN_PASSWORD);
+  await page.getByLabel(/setup token/i).fill(SETUP_TOKEN);
   await createBtn.click();
   await page.waitForURL((url) => !url.toString().includes('#/login'));
   return true;
@@ -93,6 +96,7 @@ export const fixtures = {
   ADMIN_EMAIL,
   ADMIN_NAME,
   ADMIN_PASSWORD,
+  SETUP_TOKEN,
 };
 
 /**

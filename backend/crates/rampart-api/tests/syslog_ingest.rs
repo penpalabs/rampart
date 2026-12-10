@@ -44,7 +44,7 @@ async fn count_logs(pool: &PgPool, org: &str) -> i64 {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn syslog_text_ingest_org_stamp_and_parse(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     sqlx::query("INSERT INTO organizations (id, slug, name) VALUES ($1::uuid, 'other', 'Other') ON CONFLICT DO NOTHING")
         .bind(OTHER)
         .execute(&pool)
@@ -102,7 +102,7 @@ async fn syslog_text_ingest_org_stamp_and_parse(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn syslog_json_ingest(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let body = r#"{"level":"error","message":"db down","service":"api"}
 {"level":"info","message":"recovered","service":"api"}"#;
     assert_eq!(post(&app, "/syslog/json", None, body).await, StatusCode::OK);
@@ -120,7 +120,7 @@ async fn syslog_json_ingest(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn syslog_skips_malformed_lines(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     // One valid line between two junk lines → exactly one row.
     let body = "garbage line\n<34>1 2003-10-11T22:14:15Z host app - - - ok\nmore junk";
     assert_eq!(post(&app, "/syslog", None, body).await, StatusCode::OK);

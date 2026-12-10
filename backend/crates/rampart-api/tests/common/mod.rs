@@ -18,7 +18,14 @@ use serde_json::Value;
 use sqlx::PgPool;
 use tower::ServiceExt;
 
-pub fn router(pool: PgPool) -> Router {
+/// First-run setup token armed by [`router`]; [`register_admin`] sends it.
+pub const SETUP_TOKEN: &str = "test-setup-token";
+
+pub async fn router(pool: PgPool) -> Router {
+    let store = rampart_db::store::PgStore::new(pool.clone());
+    rampart_api::setup::arm(&store, SETUP_TOKEN)
+        .await
+        .expect("arm setup token");
     test_router(pool)
 }
 
@@ -123,6 +130,7 @@ pub async fn register_admin(router: &Router) -> String {
             "email":    "admin@example.com",
             "name":     "Admin",
             "password": "correct-horse-battery-staple",
+            "setup_token": SETUP_TOKEN,
         })),
         None,
     )

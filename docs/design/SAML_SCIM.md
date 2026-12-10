@@ -206,7 +206,7 @@ POST /v1/auth/saml/acs       → Assertion Consumer Service: validate → provis
      email (`oidc.rs:591-596`) and lowercase it.
 
 4. **Provision + session — REUSE OIDC verbatim** (`oidc.rs:598-665`): find user by
-   email or `create_user` (first user → Admin, else `DEFAULT_ROLE`), grant org
+   email or `create_user` (`DEFAULT_ROLE`; refused while no user exists, since the first admin comes from the setup-token signup), grant org
    membership for each matched slug via `upsert_org_member` + pick the first as
    active org, `mark_user_login`, `create_session`, `set_session_active_org`,
    `build_session_cookie`. This back half should be **extracted into a shared

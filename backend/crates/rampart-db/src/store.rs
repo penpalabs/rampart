@@ -1093,6 +1093,10 @@ pub trait StoreSettings: Send + Sync {
     async fn put_setting(&self, key: &str, value: &serde_json::Value) -> DbResult<()>;
 
     async fn delete_setting(&self, key: &str) -> DbResult<()>;
+
+    /// Atomically delete `key` iff its value equals `expected`; `true` when
+    /// this call deleted it.
+    async fn take_setting(&self, key: &str, expected: &serde_json::Value) -> DbResult<bool>;
 }
 
 /// One method per public `crate::logs` free function, with a `_log(s)`/`log_`
@@ -3405,6 +3409,10 @@ impl StoreSettings for PgStore {
 
     async fn delete_setting(&self, key: &str) -> DbResult<()> {
         crate::settings::delete(&self.pool, key).await
+    }
+
+    async fn take_setting(&self, key: &str, expected: &serde_json::Value) -> DbResult<bool> {
+        crate::settings::take(&self.pool, key, expected).await
     }
 }
 

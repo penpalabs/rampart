@@ -81,7 +81,7 @@ async fn mint_agent(router: &Router, cookie: &str, name: &str) -> (String, Strin
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn admin_crud_rbac_and_one_time_token(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let (agent_id, _token) = mint_agent(&router, &admin, "probe-1").await;
@@ -138,7 +138,7 @@ async fn admin_crud_rbac_and_one_time_token(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn pull_report_flip_and_isolation(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
     let (agent_id, token) = mint_agent(&router, &admin, "probe-1").await;
     let (_other_id, other_token) = mint_agent(&router, &admin, "probe-2").await;
@@ -272,7 +272,7 @@ async fn pull_report_flip_and_isolation(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn push_monitors_cannot_be_agent_probed(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
     let (agent_id, _token) = mint_agent(&router, &admin, "probe-1").await;
 
@@ -311,7 +311,7 @@ async fn push_monitors_cannot_be_agent_probed(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn revoking_agent_returns_monitors_to_local(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
     let (agent_id, token) = mint_agent(&router, &admin, "probe-1").await;
 
@@ -357,7 +357,7 @@ async fn revoking_agent_returns_monitors_to_local(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn agent_metrics_get_the_agent_label(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
     let (_id, token) = mint_agent(&router, &admin, "eu-west-1").await;
 

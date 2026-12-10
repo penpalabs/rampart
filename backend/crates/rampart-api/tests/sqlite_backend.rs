@@ -41,17 +41,22 @@ async fn sqlite_backend_serves_dashboard_and_501s_postgres_only_routes() {
         None,
     ));
     let state = rampart_api::AppState::with_scheduler_store(
-        store,
+        store.clone(),
         Arc::new(tokio::sync::Notify::new()),
         scheduler,
     );
     let app = rampart_api::build_router(state);
+    rampart_api::setup::arm(store.as_ref(), "t").await.unwrap();
 
     let (status, headers, _) = request(
         &app,
         Method::POST,
         "/v1/auth/register",
-        Some(json!({"email": "admin@example.test", "password": "correct-horse-battery-9"})),
+        Some(json!({
+            "email": "admin@example.test",
+            "password": "correct-horse-battery-9",
+            "setup_token": "t",
+        })),
         None,
     )
     .await;

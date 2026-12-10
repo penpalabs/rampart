@@ -75,7 +75,10 @@ DATABASE_URL=postgres://rampart:STRONG-PW@your-instance.xxxx.us-east-1.rds.amazo
 
 Normal boot does **not** auto-create an admin. The **first visit** to the UI
 shows a signup form when zero users exist, and the first user becomes admin —
-this is the simplest path on App Runner (which has no container exec).
+this is the simplest path on App Runner (which has no container exec). The form
+asks for the one-time setup token printed to the log at startup (or the value of
+`RAMPART_SETUP_TOKEN`). SSO sign-in stays closed until this admin exists; sign
+up with your SSO email and later SSO logins link to the same account.
 
 To create the admin non-interactively instead (CI, or a clean handoff), run the
 seeder once with the admin env vars set — it creates the admin only when the
@@ -157,6 +160,7 @@ Set these on the AWS service (App Runner config / ECS task def / EC2 `-e`). Put
 | `RAMPART_RLS` | no | _(unset)_ | `1` → Postgres row-level security for tenant isolation at the DB layer (defense-in-depth; Postgres only). |
 | `RAMPART_MULTI_ORG` | no | _(unset)_ | `1`/`true` → enforce multi-org tenancy on ingest: a telemetry payload with no matching ingest key is rejected (401) instead of falling back to the default org. Leave unset for a single-tenant deploy. |
 | `RAMPART_SSRF_BLOCK_PRIVATE` | no | _(guard on)_ | Controls the outbound-probe SSRF guard that blocks cloud-metadata / private ranges. Leave at the secure default in prod. |
+| `RAMPART_SETUP_TOKEN` | no | _(random, logged)_ | One-time token required to create the first admin through the signup form or `POST /v1/auth/register`. Unset → a random token is generated and printed to the log at startup while no user exists. Set it when you can't read logs easily or run several replicas. |
 | `RAMPART_ADMIN_EMAIL` / `RAMPART_ADMIN_PASSWORD` | no | _(unset)_ | Only read by the `seed-demo` subcommand: create the first admin non-interactively when the users table is empty (see Part 1). |
 
 SMTP for status-page subscribers is configured **inside the app** at

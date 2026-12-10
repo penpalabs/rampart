@@ -1,8 +1,10 @@
 //! `/v1/auth` routes.
 //!
 //! POST   /register    First-run signup. Only succeeds when zero users
-//!                     exist; subsequent requests get 409. Returns the
-//!                     new user + sets a session cookie.
+//!                     exist (later requests get 409) and the request
+//!                     carries the one-time setup token (see
+//!                     [`crate::setup`]; wrong or missing → 403). Returns
+//!                     the new user + sets a session cookie.
 //! POST   /login       Verify email/password, set session cookie.
 //! POST   /logout      Delete the session row + clear the cookie.
 //! GET    /me          Return the currently logged-in user, or:
@@ -54,6 +56,10 @@ pub struct RegisterInput {
     #[serde(default)]
     pub name: Option<String>,
     pub password: String,
+    /// One-time first-run token (`RAMPART_SETUP_TOKEN` or the one printed in
+    /// the server log at startup).
+    #[serde(default)]
+    pub setup_token: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -87,7 +93,12 @@ async fn register(
     }
 
     let hash = hash_password(&input.password)?;
-    let user = state
+    // Without the setup token anyone who reaches a fresh instance first would
+    // become admin. Claiming it is atomic, so concurrent requests can't all win.
+    if !crate::setup::claim(state.store().as_ref(), &input.setup_token).await? {
+        return Err(ApiError::Forbidden);
+    }
+    let user = match state
         .store()
         .create_user(NewUser {
             email: input.email,
@@ -95,7 +106,16 @@ async fn register(
             password_hash: hash,
             role: rampart_core::Role::Admin, // the first user becomes admin
         })
-        .await?;
+        .await
+    {
+        Ok(user) => user,
+        Err(e) => {
+            // Put the token back so the operator can retry (e.g. after a
+            // transient DB error) without restarting the server.
+            let _ = crate::setup::arm(state.store().as_ref(), &input.setup_token).await;
+            return Err(e.into());
+        }
+    };
     state.store().mark_user_login(user.id).await.ok();
 
     let session = state

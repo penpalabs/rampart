@@ -88,6 +88,7 @@ export default function Login({ onAuthed } = {}) {
   const [email,    setEmail]    = useState('');
   const [name,     setName]     = useState('');
   const [password, setPassword] = useState('');
+  const [setupToken, setSetupToken] = useState('');
   const [busy,     setBusy]     = useState(false);
   const [err,      setErr]      = useState(null);
   // Two-step login: when the backend answers POST /login with
@@ -126,7 +127,7 @@ export default function Login({ onAuthed } = {}) {
           setBusy(false);
           return;
         }
-        await api.auth.register(email.trim(), name.trim() || null, password);
+        await api.auth.register(email.trim(), name.trim() || null, password, setupToken.trim());
         // Refresh app-level auth state BEFORE navigating so the route gate
         // sees the new session instead of bouncing us back to #/login.
         await onAuthed?.();
@@ -147,6 +148,7 @@ export default function Login({ onAuthed } = {}) {
       setErr(
         e2.status === 401 ? t('login.err_wrong_credentials')
         : e2.status === 409 ? t('login.err_registration_closed')
+        : e2.status === 403 && needsSetup ? t('login.err_setup_token')
         : (e2.message || t('login.err_generic'))
       );
       setBusy(false);
@@ -257,6 +259,18 @@ export default function Login({ onAuthed } = {}) {
               value={password} onChange={e => setPassword(e.target.value)}
               placeholder={needsSetup ? t('login.password_placeholder_setup') : ''}/>
           </div>
+
+          {needsSetup && (
+            <div className="field">
+              <label className="field-label" htmlFor="auth-setup-token">{t('login.setup_token')}</label>
+              <input id="auth-setup-token" className="input" type="text" autoComplete="off"
+                spellCheck={false} value={setupToken} onChange={e => setSetupToken(e.target.value)}
+                aria-describedby="auth-setup-token-hint"/>
+              <div id="auth-setup-token-hint" style={{ color: 'var(--text-3)', fontSize: 12, marginTop: 4 }}>
+                {t('login.setup_token_hint')}
+              </div>
+            </div>
+          )}
 
           <button className="btn-primary" type="submit" disabled={busy || meState.loading}>
             {busy ? <><Loader2 size={14} className="spin"/> {t('login.working')}</>

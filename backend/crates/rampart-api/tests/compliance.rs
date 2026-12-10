@@ -11,7 +11,7 @@ use sqlx::PgPool;
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn access_review_admin_only_json_and_csv(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // Admin sees the report; the admin's own Default-org membership is present.
@@ -72,7 +72,7 @@ async fn access_review_admin_only_json_and_csv(pool: PgPool) {
 // The report-pull is itself audited (compliance.access_review).
 #[sqlx::test(migrations = "../../migrations")]
 async fn access_review_is_audited(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let (st, _, _) = request(
         &app,

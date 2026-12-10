@@ -42,7 +42,7 @@ async fn count_logs(pool: &PgPool, org: &str) -> i64 {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn otlp_logs_stamp_org_from_ingest_key(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
 
     // A second org + an ingest key scoped to it.
     sqlx::query("INSERT INTO organizations (id, slug, name) VALUES ($1::uuid, 'other', 'Other') ON CONFLICT DO NOTHING")
@@ -99,7 +99,7 @@ async fn post_rum(app: &axum::Router, token: &str, origin: &str) -> StatusCode {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn rum_origin_binding_and_org_stamp(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     sqlx::query("INSERT INTO organizations (id, slug, name) VALUES ($1::uuid, 'other', 'Other') ON CONFLICT DO NOTHING")
         .bind(OTHER)
         .execute(&pool)

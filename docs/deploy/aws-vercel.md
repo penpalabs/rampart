@@ -253,7 +253,9 @@ Aurora cluster.
 ### First-run admin
 
 Whichever option, the **first visit** to the UI shows a signup form (only when
-zero users exist); the first user becomes admin. To script it instead:
+zero users exist); the first user becomes admin. It asks for the one-time setup
+token printed to the log at startup, or the value of `RAMPART_SETUP_TOKEN` (set
+it on App Runner if reading logs is awkward). To script it instead:
 
 ```bash
 # ECS: aws ecs execute-command … ; App Runner: no exec — use the signup form;

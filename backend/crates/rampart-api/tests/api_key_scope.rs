@@ -100,7 +100,7 @@ async fn bearer_request(
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn read_key_can_get_but_not_mutate(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     register_admin(&app).await;
     let token = key_with_scope(&pool, "read@example.com", KeyScope::Read).await;
 
@@ -127,7 +127,7 @@ async fn read_key_can_get_but_not_mutate(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn write_key_can_mutate_but_not_admin_routes(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     register_admin(&app).await;
     let token = key_with_scope(&pool, "write@example.com", KeyScope::Write).await;
 
@@ -164,7 +164,7 @@ async fn write_key_can_mutate_but_not_admin_routes(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn admin_key_has_full_access(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     register_admin(&app).await;
     // NB: a distinct email — register_admin already claimed
     // admin@example.com as the first-run admin, so the key owner needs

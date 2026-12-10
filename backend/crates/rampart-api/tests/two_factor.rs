@@ -13,7 +13,7 @@ use sqlx::PgPool;
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn require_2fa_gate_blocks_mutations_but_allows_enrollment(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     // First user = global admin, NOT 2FA-enrolled.
     let admin = register_admin(&router).await;
 
@@ -123,7 +123,7 @@ async fn verify(router: &axum::Router, code: &str) -> StatusCode {
 /// session inside its validity window.
 #[sqlx::test(migrations = "../../migrations")]
 async fn totp_code_is_single_use(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
 
     let setup: serde_json::Value = common::json(

@@ -76,7 +76,7 @@ log "rampart is up"
 # --- first-run admin + session ----------------------------------------------
 # The running server does NOT auto-create an admin (only seed-demo does), so the
 # first register call here becomes the Admin. Idempotent once it exists.
-post /v1/auth/register "{\"email\":\"$EMAIL\",\"name\":\"Demo Admin\",\"password\":\"$PASS\"}" >/dev/null 2>&1 || true
+post /v1/auth/register "{\"email\":\"$EMAIL\",\"name\":\"Demo Admin\",\"password\":\"$PASS\",\"setup_token\":\"${RAMPART_SETUP_TOKEN:-}\"}" >/dev/null 2>&1 || true
 post /v1/auth/login    "{\"email\":\"$EMAIL\",\"password\":\"$PASS\"}" >/dev/null 2>&1 || true
 if ! get /v1/auth/me 2>/dev/null | grep -q '"email"'; then
   log "FATAL: no admin session — check the password policy (>=10 chars, must not contain the email local-part)"

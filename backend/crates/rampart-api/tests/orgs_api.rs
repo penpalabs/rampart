@@ -40,7 +40,7 @@ async fn make_org(app: &axum::Router, cookie: &str, slug: &str, name: &str) -> S
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn create_lists_and_creator_is_admin(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     let id = make_org(&app, &admin, "acme", "Acme Inc").await;
@@ -90,7 +90,7 @@ async fn create_lists_and_creator_is_admin(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn non_member_cannot_see_or_rename_then_editor_can_read_not_rename(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let bob = user_with_role(&pool, "bob@example.com", rampart_core::Role::Editor).await;
 
@@ -166,7 +166,7 @@ async fn non_member_cannot_see_or_rename_then_editor_can_read_not_rename(pool: P
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn add_member_unknown_email_404(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let id = make_org(&app, &admin, "acme", "Acme Inc").await;
 
@@ -187,7 +187,7 @@ async fn add_member_unknown_email_404(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn role_change_and_last_admin_protection(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let _bob = user_with_role(&pool, "bob@example.com", rampart_core::Role::Editor).await;
     let id = make_org(&app, &admin, "acme", "Acme Inc").await;
@@ -300,7 +300,7 @@ async fn role_change_and_last_admin_protection(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn slug_validation_and_duplicate(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // Bad slug (uppercase / space / too short) → 400.
@@ -350,7 +350,7 @@ async fn slug_validation_and_duplicate(pool: PgPool) {
 // ── 4d: org switcher (set active_org_id) + /v1/auth/me enrichment ─────────────
 #[sqlx::test(migrations = "../../migrations")]
 async fn switch_active_org_and_me_reflects_it(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let acme = make_org(&app, &admin, "acme", "Acme Inc").await;
 
@@ -407,7 +407,7 @@ async fn switch_active_org_and_me_reflects_it(pool: PgPool) {
 // ── 4e: per-org RBAC — the active org's role gates writes ─────────────────────
 #[sqlx::test(migrations = "../../migrations")]
 async fn per_org_role_gates_writes(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let beta = make_org(&app, &admin, "beta", "Beta").await;
 

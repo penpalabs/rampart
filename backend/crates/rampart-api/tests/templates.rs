@@ -19,7 +19,7 @@ fn payload(name: &str) -> Value {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn list_empty_by_default(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let ts: Vec<Value> = json(
         &r,
@@ -34,7 +34,7 @@ async fn list_empty_by_default(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn create_round_trips_all_fields(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let t: Value = json(
         &r,
@@ -62,7 +62,7 @@ async fn create_round_trips_all_fields(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn patch_changes_body(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let t: Value = json(
         &r,
@@ -88,7 +88,7 @@ async fn patch_changes_body(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn delete_round_trip(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let t: Value = json(
         &r,
@@ -121,7 +121,7 @@ async fn delete_round_trip(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn duplicate_name_returns_409(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     json::<Value>(
         &r,
@@ -144,7 +144,7 @@ async fn duplicate_name_returns_409(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn empty_name_returns_400(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let mut p = payload("ignored");
     p["name"] = json!("");
@@ -161,7 +161,7 @@ async fn empty_name_returns_400(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn empty_body_returns_400(pool: PgPool) {
-    let r = common::router(pool);
+    let r = common::router(pool).await;
     let c = register_admin(&r).await;
     let mut p = payload("nobody");
     p["body_template"] = json!("");

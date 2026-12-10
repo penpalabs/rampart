@@ -25,7 +25,7 @@ async fn post_bytes(router: &axum::Router, path: &str, len: usize) -> StatusCode
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn default_surface_rejects_oversize_body(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     // 3 MiB > the 2 MiB default cap → 413, and the cap is layered outside auth
     // so it trips before `require_session` would 401.
     let status = post_bytes(&router, "/v1/monitors", 3 * 1024 * 1024).await;
@@ -34,7 +34,7 @@ async fn default_surface_rejects_oversize_body(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn ingest_surface_allows_large_body(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     // 3 MiB is comfortably under the ingest cap → NOT 413. The request still
     // fails downstream (it isn't valid snappy/protobuf), but the body cap is no
     // longer what drops it — which is the whole point of the per-surface limit.

@@ -66,6 +66,21 @@ pub async fn delete(pool: &DbPool, key: &str) -> DbResult<()> {
     Ok(())
 }
 
+/// Delete `key` only if its value equals `expected`, in one statement, so of
+/// several concurrent callers at most one gets `true`. Not for secret keys:
+/// their sealed values never compare equal.
+pub async fn take(pool: &DbPool, key: &str, expected: &serde_json::Value) -> DbResult<bool> {
+    debug_assert!(!is_secret(key));
+    let res = sqlx::query!(
+        "DELETE FROM settings WHERE key = $1 AND value = $2",
+        key,
+        expected,
+    )
+    .execute(pool)
+    .await?;
+    Ok(res.rows_affected() == 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::is_secret;
@@ -77,5 +92,17 @@ mod tests {
         assert!(is_secret("siem_export"));
         assert!(!is_secret("retention_days"));
         assert!(!is_secret("anything_else"));
+    }
+
+    #[sqlx::test(migrations = "../../migrations")]
+    async fn take_deletes_only_on_match(pool: crate::DbPool) {
+        let v = serde_json::json!("v");
+        super::put(&pool, "k", &v).await.unwrap();
+        assert!(!super::take(&pool, "k", &serde_json::json!("x"))
+            .await
+            .unwrap());
+        assert!(super::take(&pool, "k", &v).await.unwrap());
+        assert!(!super::take(&pool, "k", &v).await.unwrap(), "single use");
+        assert!(super::get(&pool, "k").await.unwrap().is_none());
     }
 }

@@ -30,6 +30,9 @@ name: rampart-everything
 x-admin-env: &admin-env
   RAMPART_ADMIN_EMAIL: ${RAMPART_ADMIN_EMAIL:-demo@rampart.local}
   RAMPART_ADMIN_PASSWORD: ${RAMPART_ADMIN_PASSWORD:-Rampart-Live-9271}
+  # First-run setup token: the server requires it for the first signup, and
+  # provision sends it. Change it (and the password) if this stack is reachable.
+  RAMPART_SETUP_TOKEN: ${RAMPART_SETUP_TOKEN:-rampart-everything-setup}
 
 volumes:
   shared: {}        # provision writes captured secrets here; consumers read them

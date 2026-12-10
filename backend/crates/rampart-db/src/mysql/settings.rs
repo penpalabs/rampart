@@ -62,6 +62,21 @@ pub async fn delete_setting(pool: &MySqlPool, key: &str) -> DbResult<()> {
     Ok(())
 }
 
+/// Delete `key` only if its value equals `expected`. Mirrors PG `settings::take`.
+pub async fn take_setting(
+    pool: &MySqlPool,
+    key: &str,
+    expected: &serde_json::Value,
+) -> DbResult<bool> {
+    debug_assert!(!crate::settings::is_secret(key));
+    let res = sqlx::query("DELETE FROM settings WHERE `key` = ? AND value = ?")
+        .bind(key)
+        .bind(expected.to_string())
+        .execute(pool)
+        .await?;
+    Ok(res.rows_affected() == 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -89,6 +104,18 @@ mod tests {
         assert_eq!(get_setting(&pool, "k").await.unwrap().unwrap()["a"], 2);
 
         delete_setting(&pool, "k").await.unwrap();
+        assert!(get_setting(&pool, "k").await.unwrap().is_none());
+    }
+
+    #[sqlx::test(migrations = "../../migrations-mysql")]
+    async fn take_deletes_only_on_match(pool: MySqlPool) {
+        let v = serde_json::json!("v");
+        put_setting(&pool, "k", &v).await.unwrap();
+        assert!(!take_setting(&pool, "k", &serde_json::json!("x"))
+            .await
+            .unwrap());
+        assert!(take_setting(&pool, "k", &v).await.unwrap());
+        assert!(!take_setting(&pool, "k", &v).await.unwrap(), "single use");
         assert!(get_setting(&pool, "k").await.unwrap().is_none());
     }
 }

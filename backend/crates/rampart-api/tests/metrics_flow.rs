@@ -40,7 +40,7 @@ async fn post_text(
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn ingest_series_and_query(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
 
     let payload = "\
@@ -98,7 +98,7 @@ not a metric line
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn readonly_cannot_push(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let _admin = register_admin(&router).await;
     let readonly = user_with_role(&pool, "ro@example.com", Role::Readonly).await;
 

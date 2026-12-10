@@ -1710,6 +1710,10 @@ impl StoreSettings for SqliteStore {
     async fn delete_setting(&self, key: &str) -> DbResult<()> {
         crate::sqlite::settings::delete_setting(&self.pool, key).await
     }
+
+    async fn take_setting(&self, key: &str, expected: &serde_json::Value) -> DbResult<bool> {
+        crate::sqlite::settings::take_setting(&self.pool, key, expected).await
+    }
 }
 
 #[async_trait::async_trait]

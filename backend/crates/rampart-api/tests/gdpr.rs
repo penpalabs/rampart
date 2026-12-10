@@ -15,7 +15,7 @@ use sqlx::PgPool;
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn export_then_erase_anonymizes_and_revokes(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // Create a target user through the admin API (defaults to editor).
@@ -116,7 +116,7 @@ async fn export_then_erase_anonymizes_and_revokes(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn cannot_erase_self(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
     let me: Value = json(&app, Method::GET, "/v1/auth/me", None, Some(&admin)).await;
     let my_id = me["user"]["id"].as_str().unwrap().to_string();

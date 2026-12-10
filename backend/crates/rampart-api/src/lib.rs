@@ -21,6 +21,7 @@ pub mod routes;
 pub mod seed;
 pub mod self_metrics;
 pub mod self_telemetry;
+pub mod setup;
 pub mod smtp;
 pub mod state;
 pub mod static_assets;

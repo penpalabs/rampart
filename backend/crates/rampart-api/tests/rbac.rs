@@ -28,7 +28,7 @@ fn new_monitor_body() -> serde_json::Value {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn readonly_can_get_but_not_mutate(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     // Bootstrap the admin so registration is locked and the app is past
     // first-run setup.
     register_admin(&app).await;
@@ -57,7 +57,7 @@ async fn readonly_can_get_but_not_mutate(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn editor_can_mutate_monitors_but_not_users(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     register_admin(&app).await;
     let editor = user_with_role(&pool, "editor@example.com", Role::Editor).await;
 
@@ -98,7 +98,7 @@ async fn editor_can_mutate_monitors_but_not_users(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn readonly_blocked_on_admin_routes(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     register_admin(&app).await;
     let ro = user_with_role(&pool, "ro2@example.com", Role::Readonly).await;
 
@@ -116,7 +116,7 @@ async fn readonly_blocked_on_admin_routes(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn admin_can_set_role_and_me_includes_role(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // /v1/auth/me serializes the role.
@@ -168,7 +168,7 @@ async fn admin_can_set_role_and_me_includes_role(pool: PgPool) {
 /// (→ role=Admin), and reach global user management = full instance takeover.
 #[sqlx::test(migrations = "../../migrations")]
 async fn self_provisioned_org_admin_cannot_reach_global_surfaces(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     // Low-priv user: editor in the Default org → global is_admin = false.
     let cookie = user_with_role(&pool, "editor@example.com", Role::Editor).await;
 

@@ -19,7 +19,7 @@ use sqlx::PgPool;
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn admin_create_list_delete(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // Empty to start.
@@ -95,7 +95,7 @@ async fn admin_create_list_delete(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn empty_label_rejected(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     let (status, _, _) = request(
@@ -111,7 +111,7 @@ async fn empty_label_rejected(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn kind_defaults_to_all(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // Omitting `kind` defaults to "all".
@@ -130,7 +130,7 @@ async fn kind_defaults_to_all(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn editor_is_forbidden(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     register_admin(&app).await;
     let editor = user_with_role(&pool, "editor@example.com", Role::Editor).await;
 
@@ -166,7 +166,7 @@ async fn cross_org_key_not_listed(pool: PgPool) {
     // The admin's active org is the Default org (session fallback). A key
     // minted directly under a DIFFERENT org must not appear in the admin's
     // (Default-org-scoped) list, and must not be deletable through it.
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let admin = register_admin(&app).await;
 
     // Mint a key under a brand-new, unrelated org via the DB layer.

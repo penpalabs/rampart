@@ -37,7 +37,7 @@ async fn channel(router: &axum::Router, cookie: &str) -> String {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn policy_crud_and_validation(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
 
     // Step without channels is rejected.
@@ -128,7 +128,7 @@ async fn policy_crud_and_validation(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn monitor_attach_episode_and_ack(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
     let ch = channel(&router, &admin).await;
 
@@ -243,7 +243,7 @@ async fn monitor_attach_episode_and_ack(pool: PgPool) {
 /// fire time, so an un-gated ref pages (or leaks the target of) another tenant.
 #[sqlx::test(migrations = "../../migrations")]
 async fn oncall_and_escalation_reject_foreign_refs(pool: PgPool) {
-    let router = common::router(pool);
+    let router = common::router(pool).await;
     let admin = register_admin(&router).await;
 
     // On-call ring with a channel the org doesn't own → 400.

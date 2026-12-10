@@ -10,6 +10,8 @@ This walkthrough takes you from a fresh Rampart install to a monitored productio
 
 The first time you visit Rampart at `http://localhost:3000` you'll see the **first-run setup screen**. There's no admin user yet, so the only thing the app lets you do is create one.
 
+Creating it needs the one-time **setup token** the server prints to its log at startup (`docker compose logs rampart | grep 'setup token'`), or the value you set in `RAMPART_SETUP_TOKEN`. This stops whoever reaches a fresh instance first from making themselves admin. The token is used up once the admin exists.
+
 ![First-run admin creation](assets/screenshots/01-setup.png)
 
 Fill in:
@@ -18,7 +20,8 @@ Fill in:
 | :--------- | :--------------------------------------------------------------------------------------------------- |
 | **Email**  | Used to sign in. Stored in the `users` table. Not surfaced anywhere external.                         |
 | **Name**   | Display name shown in the dashboard chrome and in audit-log entries.                                  |
-| **Password** | Minimum 8 characters. Hashed with Argon2 before it touches the database (see `rampart-api::auth`). |
+| **Password** | Minimum 10 characters. Hashed with Argon2 before it touches the database (see `rampart-api::auth`). |
+| **Setup token** | The one-time token from the server log (or `RAMPART_SETUP_TOKEN`).                                 |
 
 Click **Create admin account**. You land on the empty dashboard.
 

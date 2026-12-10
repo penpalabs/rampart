@@ -60,6 +60,7 @@ test('01 setup — first-run admin creation', async ({ page }) => {
   await page.getByLabel(/email/i).fill(fixtures.ADMIN_EMAIL);
   await page.getByLabel(/name/i).fill(fixtures.ADMIN_NAME);
   await page.getByLabel(/password/i).fill(fixtures.ADMIN_PASSWORD);
+  await page.getByLabel(/setup token/i).fill(fixtures.SETUP_TOKEN);
 
   // Capture *before* clicking — we want the populated form, not the
   // dashboard that follows.

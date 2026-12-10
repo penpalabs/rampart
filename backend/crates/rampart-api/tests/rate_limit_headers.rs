@@ -92,7 +92,7 @@ fn header<'a>(headers: &'a [(String, String)], name: &str) -> Option<&'a str> {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn api_key_request_gets_ratelimit_headers(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     // Register the first admin so the system isn't in the locked
     // bootstrap state, then mint a key.
     let _ = register_admin(&app).await;
@@ -127,7 +127,7 @@ async fn api_key_request_gets_ratelimit_headers(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn ratelimit_limit_header_reflects_per_key_budget(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let _ = register_admin(&app).await;
     // Mint a key with a small, non-default budget.
     let token = admin_key_with_budget(&pool, "smallbudget@example.com", 5).await;
@@ -159,7 +159,7 @@ async fn ratelimit_limit_header_reflects_per_key_budget(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn ratelimit_remaining_decrements_across_requests(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let _ = register_admin(&app).await;
     let token = admin_key_with_budget(&pool, "counter@example.com", 10).await;
 
@@ -187,7 +187,7 @@ async fn ratelimit_remaining_decrements_across_requests(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn over_budget_request_is_throttled(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let _ = register_admin(&app).await;
     // Budget of 1: the first request is admitted, the second exceeds it.
     let token = admin_key_with_budget(&pool, "throttle@example.com", 1).await;
@@ -219,7 +219,7 @@ async fn over_budget_request_is_throttled(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn session_request_has_no_ratelimit_headers(pool: PgPool) {
-    let app = router(pool.clone());
+    let app = router(pool.clone()).await;
     let cookie = register_admin(&app).await;
 
     // Same protected GET, but cookie-authenticated.

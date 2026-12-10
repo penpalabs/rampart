@@ -46,6 +46,9 @@ boot — there is no separate migrate step.
 
 Open <http://localhost:3000>. The first visit shows a signup form
 (only renders when zero users exist). The first user becomes admin.
+The form asks for the one-time setup token the server prints to its log at
+startup (`docker compose logs rampart | grep 'setup token'`), or the value of
+`RAMPART_SETUP_TOKEN` if you set one.
 Subsequent users come through the admin **Users** page; the signup
 form locks itself after the first account.
 
@@ -279,7 +282,7 @@ PKCE**. Enabled when all four required vars are set:
 | `RAMPART_OIDC_CLIENT_ID` | yes | OAuth client id |
 | `RAMPART_OIDC_CLIENT_SECRET` | yes | confidential client secret |
 | `RAMPART_OIDC_REDIRECT_URL` | yes | e.g. `https://rampart.example.com/v1/auth/oidc/callback` |
-| `RAMPART_OIDC_DEFAULT_ROLE` | no | `admin`\|`editor`\|`readonly` (default `readonly`; the **first** user provisioned becomes `admin`) |
+| `RAMPART_OIDC_DEFAULT_ROLE` | no | `admin`\|`editor`\|`readonly` (default `readonly`). SSO never creates the first admin: create it with the setup token first, using your SSO email, and SSO logins link to it |
 | `RAMPART_OIDC_ORG_CLAIM` | no | a token/userinfo claim (`groups`, a custom `org`, Google's `hd`) mapping the identity to org(s) by slug |
 
 Register `…/v1/auth/oidc/callback` as the redirect URI at your IdP. A login

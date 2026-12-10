@@ -212,6 +212,23 @@ async fn main() -> anyhow::Result<()> {
         return Ok(());
     }
 
+    // First-run gate: with no users yet, registration needs a one-time setup
+    // token so the first visitor can't make themselves admin.
+    let env_setup_token = std::env::var("RAMPART_SETUP_TOKEN").ok();
+    let from_env = env_setup_token
+        .as_deref()
+        .is_some_and(|t| !t.trim().is_empty());
+    match rampart_api::setup::prepare(store.as_ref(), env_setup_token).await? {
+        Some(_) if from_env => {
+            info!("first-run setup: no users yet; sign up with RAMPART_SETUP_TOKEN")
+        }
+        Some(token) => warn!(
+            "first-run setup: no users yet. Open the web UI and enter this setup token to \
+             create the admin account: {token}"
+        ),
+        None => {}
+    }
+
     // Secrets-at-rest posture. Notification-channel credentials (webhook
     // tokens, SMTP passwords, the API keys of 128 channels) live in JSONB;
     // without RAMPART_SECRET_KEY they are stored as PLAINTEXT. Make that loud

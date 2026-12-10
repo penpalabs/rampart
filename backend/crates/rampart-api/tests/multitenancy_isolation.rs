@@ -38,7 +38,7 @@ fn http_monitor(name: &str) -> Value {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn monitors_isolated_across_orgs(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     // Create two monitors in the Default org via the API.
@@ -116,7 +116,7 @@ async fn monitors_isolated_across_orgs(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn tags_channels_escalations_isolated(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let _: Value = common::json(
@@ -182,7 +182,7 @@ async fn tags_channels_escalations_isolated(pool: PgPool) {
 
 #[sqlx::test(migrations = "../../migrations")]
 async fn status_page_management_isolated_but_public_view_open(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let page: Value = common::json(
@@ -249,7 +249,7 @@ async fn status_page_management_isolated_but_public_view_open(pool: PgPool) {
 /// org's section by passing its id (cross-org write IDOR).
 #[sqlx::test(migrations = "../../migrations")]
 async fn status_page_section_mutation_cross_org_idor(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     // Admin (Default org) owns page A — the path-gate the attacker would use.
@@ -328,7 +328,7 @@ async fn status_page_section_mutation_cross_org_idor(pool: PgPool) {
 /// otherwise a user could route their checks through a foreign org's proxy.
 #[sqlx::test(migrations = "../../migrations")]
 async fn monitor_cannot_reference_foreign_proxy(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     // Admin creates a proxy, then it's reassigned to another org → foreign.
@@ -366,7 +366,7 @@ async fn monitor_cannot_reference_foreign_proxy(pool: PgPool) {
 /// another tenant's alerting.
 #[sqlx::test(migrations = "../../migrations")]
 async fn silence_cannot_target_foreign_monitor(pool: PgPool) {
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let monitor: Value = common::json(
@@ -406,7 +406,7 @@ async fn silence_cannot_target_foreign_monitor(pool: PgPool) {
 async fn incidents_isolated_via_owning_page(pool: PgPool) {
     // Incidents have no org_id of their own — they inherit the owning status
     // page's org. Every authenticated incident op must gate through that page.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let page: Value = common::json(
@@ -501,7 +501,7 @@ async fn error_projects_isolated_across_orgs(pool: PgPool) {
     // error_projects is a tenant-root with its own org_id; its issues/events/
     // histograms/source-maps inherit it. List is org-scoped; every project- and
     // issue-keyed handler gates through the owning project's org.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let proj: Value = common::json(
@@ -573,7 +573,7 @@ async fn error_projects_isolated_across_orgs(pool: PgPool) {
 async fn bulk_edit_skips_cross_org_monitors(pool: PgPool) {
     // The id-list bulk endpoints resolve each monitor WITHIN the caller's org;
     // an id in another org is reported as skipped, never read or mutated.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let keep: Value = common::json(
@@ -630,7 +630,7 @@ async fn monitor_junctions_isolated(pool: PgPool) {
     // Attaching a tag / channel to a monitor must verify BOTH ends are in the
     // caller's org. Junction handlers key only on ids, so they gate through
     // monitors::get + tags::get / notifications::get.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let mine: Value = common::json(
@@ -730,7 +730,7 @@ async fn tag_routing_isolated(pool: PgPool) {
     // Folder-level tag-routing (group↔tag, group↔channel, monitor excludes)
     // gates through the owning folder/monitor's org. A cross-org folder id is
     // a 404 for every read and write.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let grp: Value = common::json(
@@ -795,7 +795,7 @@ async fn escalation_episodes_isolated(pool: PgPool) {
     // Escalation episodes carry no org_id; they inherit the owning policy's
     // (NOT-NULL policy_id). The dashboard episode list is org-scoped and the
     // subject-agnostic ack-by-id gates through the episode's policy org.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let mon: Value = common::json(
@@ -861,7 +861,7 @@ async fn detection_findings_isolated(pool: PgPool) {
     // detection_findings carry no org_id; they inherit the owning rule's
     // (NOT-NULL rule_id). The triage feed is org-scoped and ack-by-id gates
     // through the finding's rule org.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     // Insert a rule (stamped Default org — the column DEFAULT was dropped in
@@ -908,7 +908,7 @@ async fn detection_findings_isolated(pool: PgPool) {
 async fn monitor_heartbeat_reads_isolated(pool: PgPool) {
     // The monitor-keyed heartbeat reads (reliability / heartbeats /
     // heartbeats.csv) gate through monitors::get like their rollup siblings.
-    let router = common::router(pool.clone());
+    let router = common::router(pool.clone()).await;
     let admin = register_admin(&router).await;
 
     let mon: Value = common::json(

@@ -173,7 +173,7 @@ export const api = {
   },
   auth: {
     me:       ()                          => request('/v1/auth/me'),
-    register: (email, name, password)     => request('/v1/auth/register', { method: 'POST', body: { email, name, password } }),
+    register: (email, name, password, setup_token) => request('/v1/auth/register', { method: 'POST', body: { email, name, password, setup_token } }),
     login:    (email, password)           => request('/v1/auth/login',    { method: 'POST', body: { email, password } }),
     logout:   ()                          => request('/v1/auth/logout',   { method: 'POST' }),
     totpSetup:   ()                       => request('/v1/auth/2fa/setup',   { method: 'POST' }),

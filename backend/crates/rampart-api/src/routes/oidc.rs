@@ -599,12 +599,7 @@ async fn callback(
     let user = match app.store().get_user_by_email(&email).await {
         Ok(u) => app.store().get_user(u.id).await?,
         Err(_) => {
-            // First user bootstraps as admin; otherwise the configured role.
-            let role = if app.store().count_users().await? == 0 {
-                Role::Admin
-            } else {
-                cfg.default_role
-            };
+            let role = sso_role(app.store().count_users().await?, cfg.default_role)?;
             app.store()
                 .create_user(NewUser {
                     email: email.clone(),
@@ -680,9 +675,31 @@ fn urlencoding(s: &str) -> String {
     out
 }
 
+/// Role for a newly provisioned SSO user. SSO never bootstraps the first
+/// admin: that account comes from the setup-token signup, so whoever reaches
+/// the IdP first on an empty install can't take the instance. The operator
+/// signs up with their SSO email first; SSO then links to that admin.
+fn sso_role(existing_users: i64, default_role: Role) -> Result<Role, ApiError> {
+    if existing_users == 0 {
+        return Err(ApiError::BadRequest(
+            "oidc: no admin exists yet; create the first account with the setup \
+             token before signing in with SSO"
+                .into(),
+        ));
+    }
+    Ok(default_role)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sso_never_bootstraps_admin() {
+        assert!(sso_role(0, Role::Readonly).is_err());
+        assert!(sso_role(0, Role::Admin).is_err());
+        assert!(matches!(sso_role(1, Role::Readonly), Ok(Role::Readonly)));
+    }
 
     #[test]
     fn pkce_challenge_is_b64url_sha256() {

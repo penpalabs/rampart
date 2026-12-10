@@ -247,7 +247,7 @@
           "Auth"
         ],
         "summary": "First-run signup",
-        "description": "Succeeds only when zero users exist; the new user becomes `admin`. Subsequent calls return 409. Sets the session cookie.",
+        "description": "Succeeds only when zero users exist and `setup_token` matches the one-time first-run token (`RAMPART_SETUP_TOKEN`, or the token printed in the server log at startup); the new user becomes `admin`. A missing or wrong token returns 403; once a user exists, calls return 409. Sets the session cookie.",
         "security": [],
         "requestBody": {
           "required": true,
@@ -277,6 +277,9 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
@@ -7484,7 +7487,8 @@
         "type": "object",
         "required": [
           "email",
-          "password"
+          "password",
+          "setup_token"
         ],
         "properties": {
           "email": {
@@ -7497,6 +7501,10 @@
           "password": {
             "type": "string",
             "minLength": 10
+          },
+          "setup_token": {
+            "type": "string",
+            "description": "One-time first-run token."
           }
         }
       },

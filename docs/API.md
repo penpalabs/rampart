@@ -67,7 +67,7 @@ The version baked into `/healthz` is the source of truth for "what build is runn
 | Method · path                       | Body / params                            | Source |
 | :--- | :--- | :--- |
 | `GET  /v1/auth/me`                  | —                                        | [`routes/auth.rs`](https://github.com/penpalabs/rampart/blob/main/backend/crates/rampart-api/src/routes/auth.rs) |
-| `POST /v1/auth/register`            | `{email, name, password}` (first-run only) | (same) |
+| `POST /v1/auth/register`            | `{email, name, password, setup_token}` (first-run only; 403 without the [setup token](DEPLOY.md)) | (same) |
 | `POST /v1/auth/login`               | `{email, password}` → `{challenge_token?}` on 2FA gate | (same) |
 | `POST /v1/auth/logout`              | —                                        | (same) |
 | `POST /v1/auth/2fa/setup`           | — → `{secret, otpauth_uri}`              | [`routes/totp.rs`](https://github.com/penpalabs/rampart/blob/main/backend/crates/rampart-api/src/routes/totp.rs) |
