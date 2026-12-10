@@ -57,6 +57,9 @@ Out of scope:
 
 - Always run behind TLS (reverse proxy or a TLS-terminating load balancer).
 - Set a strong first-run admin password; sessions are HttpOnly + SameSite=Strict.
+- Creating the first admin needs a one-time setup token (logged at startup, or
+  `RAMPART_SETUP_TOKEN`). Keep it out of shared logs until the admin exists,
+  and finish first-run setup before exposing a fresh instance publicly.
 - Treat notification channel configs (webhook secrets, SMTP creds, cloud keys)
   as secrets — they are stored in the database.
 - Restrict database network access to the Rampart process.
