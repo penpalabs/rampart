@@ -17,6 +17,14 @@ Don't edit it by hand in feature PRs. For the release procedure see [`docs/RELEA
 
 ---
 
+## [0.160.1](https://github.com/penpalabs/rampart/compare/v0.160.0...v0.160.1) (2026-12-28)
+
+
+### 📦 Dependencies
+
+* **npm:** bump the npm-routine group in /frontend with 5 updates ([#228](https://github.com/penpalabs/rampart/issues/228)) ([7aa8219](https://github.com/penpalabs/rampart/commit/7aa8219e4cb3261c964967610a8db1e0d0e2443d))
+* **npm:** bump the npm-routine group in /frontend with 7 updates ([#222](https://github.com/penpalabs/rampart/issues/222)) ([4766f3a](https://github.com/penpalabs/rampart/commit/4766f3a19f82ca67da269b2cc509853625bb325a))
+
 ## [0.160.0](https://github.com/penpalabs/rampart/compare/v0.159.3...v0.160.0) (2026-12-10)
 
 
